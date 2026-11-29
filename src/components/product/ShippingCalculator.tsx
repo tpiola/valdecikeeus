@@ -18,6 +18,7 @@ export interface FreteResult {
   estado: string;
   opcoes: FreteOpcao[];
   observacao: string;
+  fonte?: "correios_api" | "tabela_estimada";
 }
 
 /** Normalized quote passed to checkout / order create. */
@@ -32,6 +33,8 @@ export interface SelectedShippingQuote {
 
 type Props = {
   productPrice?: number;
+  /** Nº de pares na cotação (peso/volume da caixa). Kits contam 2. */
+  pairs?: number;
   /** Prefill CEP (e.g. from checkout address). */
   initialCep?: string;
   /** When set, options are selectable and invoke this callback. */
@@ -58,6 +61,7 @@ function chegaLabel(days: number): string {
 
 export default function ShippingCalculator({
   productPrice = 0,
+  pairs = 1,
   initialCep = "",
   onSelect,
   selectedService = null,
@@ -86,7 +90,7 @@ export default function ShippingCalculator({
     setResult(null);
 
     try {
-      const res = await fetch(`/api/frete?cep=${raw}&valor=${productPrice}`);
+      const res = await fetch(`/api/frete?cep=${raw}&valor=${productPrice}&pares=${pairs}`);
       const data = await res.json();
 
       if (!res.ok) {
@@ -104,19 +108,20 @@ export default function ShippingCalculator({
   // Keep CEP in sync when parent prefills (checkout)
   useEffect(() => {
     const next = formatCepInput(initialCep);
-    if (next && next !== cep) {
-      setCep(next);
-    }
+    if (!next || next === cep) return;
+    const t = window.setTimeout(() => setCep(next), 0);
+    return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialCep]);
 
   useEffect(() => {
     const raw = cep.replace(/\D/g, "");
-    if (raw.length === 8 && (autoCalculate || !onSelect)) {
-      void calculate(raw);
-    }
+    if (raw.length !== 8 || !(autoCalculate || !onSelect)) return;
+    // pequeno debounce — evita cotação duplicada ao colar/digitar
+    const t = window.setTimeout(() => void calculate(raw), 120);
+    return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoCalculate, cep, productPrice]);
+  }, [autoCalculate, cep, productPrice, pairs]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") {
@@ -144,8 +149,10 @@ export default function ShippingCalculator({
 
   return (
     <div className={compact ? "" : "mt-6 border-t border-border pt-6"}>
-      <label className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted">
-        <Truck size={14} className="text-accent" />
+      {!(compact && autoCalculate) && (
+        <>
+      <label className="eyebrow mb-3 flex items-center gap-2 text-stone-500">
+        <Truck size={14} className="text-ink" />
         {onSelect ? "Frete e prazo" : "Frete e prazo de entrega"}
       </label>
 
@@ -161,14 +168,14 @@ export default function ShippingCalculator({
             inputMode="numeric"
             maxLength={9}
             aria-label="CEP"
-            className="w-full rounded-lg border border-border bg-surface py-3.5 pl-9 pr-3 text-base outline-none transition-colors focus:border-accent md:text-sm"
+            className="field !rounded-full !pl-9 font-mono tracking-wide"
           />
         </div>
         <button
           type="button"
           onClick={() => void calculate()}
           disabled={loading}
-          className="btn-calc flex min-h-12 min-w-[108px] items-center justify-center gap-2 px-5 text-xs font-semibold uppercase tracking-wider transition-colors hover:bg-[var(--accent-hover)] disabled:cursor-not-allowed"
+          className="btn-calc flex min-h-[3.25rem] min-w-[112px] items-center justify-center gap-2 px-5 text-sm transition-colors disabled:cursor-not-allowed"
         >
           {loading ? <Loader2 size={14} className="animate-spin" /> : "Calcular"}
         </button>
@@ -178,10 +185,13 @@ export default function ShippingCalculator({
         href="https://buscacepinter.correios.com.br/app/endereco/index.php"
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-1.5 block text-[11px] text-muted underline-offset-2 hover:underline"
+        className="link-u mt-2 inline-block text-xs text-stone-500 hover:text-ink"
       >
         Não sei meu CEP
       </a>
+
+        </>
+      )}
 
       {error && (
         <div className="mt-3 flex items-center gap-2 rounded-lg border border-red-500/20 bg-red-50 p-3 text-sm text-red-700">
@@ -192,7 +202,7 @@ export default function ShippingCalculator({
 
       {result && fastest && !onSelect && (
         <p className="mt-4 text-sm font-semibold text-stone-900" aria-live="polite">
-          <span className="text-accent">{chegaLabel(fastest.prazo)}</span>
+          <span className="text-accent-ink">{chegaLabel(fastest.prazo)}</span>
           {result.cidade ? (
             <span className="font-normal text-stone-500">
               {" "}
@@ -206,7 +216,7 @@ export default function ShippingCalculator({
         <div className="mt-3 space-y-2">
           {result.cidade && onSelect && (
             <div className="flex items-center gap-2 text-xs text-muted">
-              <CheckCircle size={12} className="text-accent" />
+              <CheckCircle size={12} className="text-success" />
               Entrega para{" "}
               <span className="font-semibold text-foreground">
                 {result.cidade} – {result.estado}
@@ -216,20 +226,20 @@ export default function ShippingCalculator({
 
           {result.opcoes.map((opcao) => {
             const selected = selectedService === opcao.servico;
-            const className = `flex w-full items-center justify-between rounded-xl border p-3.5 text-left transition-colors ${
+            const className = `flex w-full items-center justify-between rounded-2xl border-[1.5px] p-4 text-left transition-colors ${
               selected
-                ? "border-accent bg-accent/10 ring-1 ring-accent"
+                ? "border-ink bg-white shadow-[var(--shadow-md)]"
                 : opcao.gratis
-                  ? "border-accent/30 bg-accent/5"
-                  : "border-border bg-surface"
-            } ${onSelect ? "cursor-pointer hover:border-accent/60" : ""}`;
+                  ? "border-accent/40 bg-accent-light"
+                  : "border-line bg-white"
+            } ${onSelect ? "cursor-pointer hover:border-ink" : ""}`;
             const body = (
               <>
                 <div className="flex items-center gap-3">
                   {opcao.servico === "SEDEX" ? (
-                    <Truck size={18} className={opcao.gratis || selected ? "text-accent" : "text-signal"} />
+                    <Truck size={18} className={selected ? "text-ink" : "text-stone-500"} />
                   ) : (
-                    <Package size={18} className={selected ? "text-accent" : "text-muted"} />
+                    <Package size={18} className={selected ? "text-ink" : "text-stone-500"} />
                   )}
                   <div>
                     <p className="text-sm font-bold">
@@ -240,7 +250,7 @@ export default function ShippingCalculator({
                         </span>
                       )}
                       {selected && (
-                        <span className="ml-2 text-[10px] font-bold uppercase tracking-wide text-accent">
+                        <span className="ml-2 rounded-full bg-ink px-2 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wide text-white">
                           selecionado
                         </span>
                       )}
@@ -250,7 +260,7 @@ export default function ShippingCalculator({
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className={`font-bold ${opcao.gratis || selected ? "text-accent" : ""}`}>
+                  <p className="font-mono font-semibold tabular-nums">
                     {opcao.gratis ? "R$ 0,00" : `R$ ${opcao.preco.toFixed(2).replace(".", ",")}`}
                   </p>
                   <p className="text-xs text-muted">{opcao.prazo} dias úteis</p>
@@ -277,15 +287,18 @@ export default function ShippingCalculator({
           })}
 
           {onSelect && !selectedService && (
-            <p className="text-xs font-medium text-accent">Selecione SEDEX ou PAC para continuar.</p>
+            <p className="text-xs font-semibold text-accent-ink">Selecione SEDEX ou PAC para continuar.</p>
           )}
 
           {result.observacao && (
-            <p className="rounded-lg bg-surface p-2.5 text-[11px] text-muted">{result.observacao}</p>
+            <p className="rounded-xl bg-accent-light px-3 py-2.5 text-xs font-medium text-ink">{result.observacao}</p>
           )}
 
-          <p className="text-[10px] text-muted/60">
-            Prazo em dias úteis após confirmação do pagamento. Valores estimados pelos Correios.
+          <p className="text-[11px] text-stone-500">
+            Prazo em dias úteis após a confirmação do pagamento, já com o dia de separação.{" "}
+            {result.fonte === "correios_api"
+              ? "Preço e prazo calculados na hora pelos Correios."
+              : "Valores estimados por região — confirmados no fechamento do pedido."}
           </p>
         </div>
       )}

@@ -1,21 +1,63 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Heart, Ruler, Truck, RotateCcw, ShieldCheck } from "lucide-react";
 import Link from "next/link";
-import { Product } from "@/lib/types";
-import { getKitContents } from "@/lib/products";
 import Image from "next/image";
+import { ArrowRight, Check, Heart, Minus, Plus, RotateCcw, ShieldCheck, Truck } from "lucide-react";
+import type { Product } from "@/lib/types";
+import { getKitContents } from "@/lib/products";
 import { useCartStore } from "@/lib/store/cart";
 import { useWishlistStore } from "@/lib/store/wishlist";
+import { useHydrated } from "@/hooks/useHydrated";
+import { useNow } from "@/hooks/useNow";
+import { categoryLabel, discountPct, formatBRL } from "@/lib/format";
+import { WHATSAPP } from "@/lib/constants";
 import ProductGallery from "./ProductGallery";
 import SizeFinder from "./SizeFinder";
 import ShippingCalculator from "./ShippingCalculator";
 import ScarcityNote from "@/components/conversion/ScarcityNote";
 import ShippingCutoff from "@/components/conversion/ShippingCutoff";
 import Countdown from "@/components/conversion/Countdown";
+import { WhatsAppGlyph } from "@/components/ui/FloatingActions";
 
 export type SizeAvailability = Record<number, number>;
+
+function Accordion({
+  title,
+  icon,
+  children,
+  defaultOpen = false,
+}: {
+  title: string;
+  icon: React.ReactNode;
+  children: React.ReactNode;
+  defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <div className="border-b border-line">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="flex w-full items-center gap-3 py-5 text-left"
+      >
+        <span className="text-stone-500">{icon}</span>
+        <span className="flex-1 text-[15px] font-semibold">{title}</span>
+        {open ? <Minus size={16} /> : <Plus size={16} />}
+      </button>
+      <div
+        className={`grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+        }`}
+      >
+        <div className="overflow-hidden">
+          <div className="pb-6 text-sm leading-6 text-stone-600">{children}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function ProductDetail({
   product,
@@ -30,20 +72,20 @@ export default function ProductDetail({
   const [liveMsg, setLiveMsg] = useState("");
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sizeGroupRef = useRef<HTMLDivElement>(null);
-  const addItem = useCartStore((state) => state.addItem);
-  const openCart = useCartStore((state) => state.open);
-  const isFav = useWishlistStore((state) => state.has(product.slug));
-  const toggleFav = useWishlistStore((state) => state.toggle);
+  const addItem = useCartStore((s) => s.addItem);
+  const openCart = useCartStore((s) => s.open);
+  const hydrated = useHydrated();
+  const now = useNow();
+  const isFavRaw = useWishlistStore((s) => s.slugs.includes(product.slug));
+  const toggleFav = useWishlistStore((s) => s.toggle);
+  const isFav = hydrated && isFavRaw;
 
-  const tipo =
-    product.category === "slides"
-      ? "Slide"
-      : product.category === "flipflops"
-        ? "Chinelo de dedo"
-        : product.category === "kits"
-          ? "Kit"
-          : "Edição especial";
+  const tipo = categoryLabel(product.category);
   const kitContents = product.category === "kits" ? getKitContents(product) : [];
+  const off = discountPct(product.price, product.originalPrice);
+  const flashActive = Boolean(
+    product.flashSaleEndsAt && now && new Date(product.flashSaleEndsAt).getTime() > now
+  );
 
   function availableFor(sizeNum: number): number {
     if (sizeStock && Object.prototype.hasOwnProperty.call(sizeStock, sizeNum)) {
@@ -57,8 +99,7 @@ export default function ProductDetail({
     if (!el) return;
     el.scrollIntoView({ behavior: "smooth", block: "center" });
     const first =
-      el.querySelector<HTMLButtonElement>("button:not([disabled])") ||
-      el.querySelector<HTMLButtonElement>("button");
+      el.querySelector<HTMLButtonElement>("button:not([disabled])") || el.querySelector<HTMLButtonElement>("button");
     first?.focus({ preventScroll: true });
     setLiveMsg("Escolha um tamanho para continuar");
     setNudge(true);
@@ -91,252 +132,231 @@ export default function ProductDetail({
     : soldOutSelected
       ? "Tamanho esgotado"
       : size
-        ? "Adicionar à sacola"
-        : "Escolher tamanho";
+        ? `Adicionar à sacola — ${formatBRL(product.price)}`
+        : "Escolha o tamanho";
 
   return (
     <>
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 py-8 pb-28 md:px-8 md:py-14 md:pb-14 lg:grid-cols-2 lg:gap-16">
-        <ProductGallery slug={product.slug} gallery={product.gallery} alt={product.name} />
-        <div>
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">{tipo}</p>
-              <h1 className="font-display mt-2 text-3xl font-bold tracking-tight text-stone-900 md:text-4xl">
-                {product.name}
+      <div className="container-x pb-28 pt-6 md:pb-20 md:pt-8">
+        <nav className="breadcrumb" aria-label="Trilha de navegação">
+          <Link href="/">Início</Link>
+          <span aria-hidden>/</span>
+          <Link href="/colecao">Coleção</Link>
+          <span aria-hidden>/</span>
+          <Link href={`/colecao?categoria=${product.category}`}>{tipo}</Link>
+          <span aria-hidden>/</span>
+          <span aria-current="page" className="text-ink">
+            {product.name.replace(/^Keeus\s+/i, "")}
+          </span>
+        </nav>
+
+        <div className="mt-6 grid grid-cols-1 gap-10 md:mt-8 lg:grid-cols-12 lg:gap-14">
+          <div className="lg:col-span-7">
+            <ProductGallery slug={product.slug} gallery={product.gallery} alt={product.name} />
+          </div>
+
+          <div className="lg:col-span-5">
+            <div className="lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="eyebrow text-stone-500">{tipo}</span>
+                {product.isNew && <span className="badge badge-new">Novo</span>}
+                {product.isLimitedEdition && <span className="badge badge-limited">Edição limitada</span>}
+              </div>
+              <h1 className="display-md mt-4 !text-[clamp(2.1rem,3.6vw,3.4rem)]">
+                {product.name.replace(/^Keeus\s+/i, "")}
               </h1>
-            </div>
-            <button
-              onClick={() => toggleFav(product.slug)}
-              aria-label={isFav ? "Remover dos favoritos" : "Adicionar aos favoritos"}
-              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-border transition hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            >
-              <Heart
-                size={20}
-                className={`transition ${isFav ? "fill-accent text-accent" : "text-foreground"}`}
-              />
-            </button>
-          </div>
 
-          <div className="mt-5">
-            {product.originalPrice && (
-              <p className="text-sm text-muted line-through">
-                R$ {product.originalPrice.toFixed(2).replace(".", ",")}
+              <div className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <p className="font-mono text-3xl font-medium tabular-nums tracking-tight">{formatBRL(product.price)}</p>
+                {product.originalPrice && off && (
+                  <>
+                    <p className="font-mono text-base tabular-nums text-stone-500 line-through">
+                      {formatBRL(product.originalPrice)}
+                    </p>
+                    <span className="badge badge-accent">−{off}%</span>
+                  </>
+                )}
+              </div>
+              <p className="mt-1.5 text-sm text-stone-500">
+                ou {product.installments}x de {formatBRL(product.installmentPrice)} sem juros
               </p>
-            )}
-            <div className="flex flex-wrap items-end gap-3">
-              <p className="text-3xl font-semibold text-stone-900">
-                R$ {product.price.toFixed(2).replace(".", ",")}
-              </p>
-              {product.originalPrice && product.originalPrice > product.price && (
-                <span className="mb-1 rounded bg-[var(--accent)] px-2 py-0.5 text-[11px] font-bold text-white">
-                  -{Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}%
-                </span>
+              {flashActive && product.flashSaleEndsAt && (
+                <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-accent-light px-3 py-1.5 text-xs font-medium text-ink">
+                  Preço promocional termina em
+                  <Countdown endsAt={product.flashSaleEndsAt} compact className="font-semibold" />
+                </p>
               )}
-            </div>
-            <p className="mt-1 text-sm text-muted">
-              em até {product.installments}x de R${" "}
-              {product.installmentPrice.toFixed(2).replace(".", ",")} sem juros
-            </p>
-            {product.flashSaleEndsAt &&
-              new Date(product.flashSaleEndsAt).getTime() > Date.now() && (
-              <p className="mt-3 text-xs text-stone-600">
-                Preço promocional até{" "}
-                <Countdown endsAt={product.flashSaleEndsAt} compact className="font-semibold text-stone-900" />
-              </p>
-            )}
-          </div>
 
-          <p className="mt-6 text-base leading-7 text-stone-600">{product.description}</p>
+              <p className="mt-6 text-[16px] leading-7 text-stone-600">{product.description}</p>
 
-          {kitContents.length > 0 && (
-            <div className="mt-6 border-t border-border pt-6">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
-                Este kit inclui
-              </p>
-              <ul className="mt-4 space-y-3">
-                {kitContents.map((item) => (
-                  <li key={item.slug}>
-                    <Link
-                      href={`/produto/${item.slug}`}
-                      className="flex items-center gap-3 rounded-lg p-1 transition hover:bg-surface"
-                    >
-                      <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-md bg-surface">
-                        <Image src={item.image} alt="" fill className="object-contain p-1" sizes="56px" />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block text-sm font-semibold text-stone-900">{item.name}</span>
-                        <span className="block text-xs text-muted">
-                          {item.category === "slides" ? "Slide" : "Chinelo de dedo"} · R${" "}
-                          {item.price.toFixed(2).replace(".", ",")}
-                        </span>
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-3 text-xs leading-5 text-muted">
-                O tamanho vale para os dois pares. Na dúvida, escolha o maior.
-              </p>
-            </div>
-          )}
+              {kitContents.length > 0 && (
+                <div className="mt-7 rounded-[22px] border border-line bg-white p-5">
+                  <p className="eyebrow text-accent-ink">Este kit inclui</p>
+                  <ul className="mt-4 space-y-2">
+                    {kitContents.map((item) => (
+                      <li key={item.slug}>
+                        <Link
+                          href={`/produto/${item.slug}`}
+                          className="group flex items-center gap-4 rounded-2xl p-1.5 transition hover:bg-sand"
+                        >
+                          <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-sand">
+                            <Image src={item.image} alt="" fill className="object-contain p-1.5" sizes="64px" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-sm font-semibold">{item.name}</span>
+                            <span className="block font-mono text-xs text-stone-500">
+                              {categoryLabel(item.category)} · {formatBRL(item.price)}
+                            </span>
+                          </span>
+                          <ArrowRight size={16} className="text-stone-400 transition group-hover:translate-x-1 group-hover:text-ink" />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-3 text-xs leading-5 text-stone-500">
+                    O tamanho vale para os dois pares. Na dúvida, escolha o maior.
+                  </p>
+                </div>
+              )}
 
-          <div className="mt-8">
-            <div className="flex items-center justify-between gap-3">
-              <label className="flex items-center gap-2 text-sm font-bold text-stone-900" id="size-label">
-                <Ruler size={18} className="text-accent" />{" "}
-                {product.category === "kits" ? "Tamanho dos dois pares" : "Escolha o tamanho"}
-              </label>
-              <span className="text-xs text-muted">
-                {size ? `Selecionado: ${size}` : "Obrigatório"}
-              </span>
-            </div>
-            <div
-              ref={sizeGroupRef}
-              id="size-picker"
-              tabIndex={-1}
-              className={`mt-4 flex flex-wrap gap-2 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-accent ${nudge ? "keeus-shake" : ""}`}
-              role="group"
-              aria-labelledby="size-label"
-            >
-              {product.sizes.map((itemSize) => {
-                const avail = availableFor(itemSize);
-                const soldOut = avail < 1;
-                return (
-                  <button
-                    key={itemSize}
-                    type="button"
-                    disabled={soldOut}
-                    onClick={() => {
-                      setSize(itemSize);
-                      setLiveMsg(`Tamanho ${itemSize} selecionado`);
-                    }}
-                    aria-pressed={size === itemSize}
-                    aria-label={
-                      soldOut
-                        ? `Tamanho ${itemSize} — esgotado`
-                        : `Tamanho ${itemSize} — ${avail} disponíveis`
-                    }
-                    title={soldOut ? "Esgotado" : `${avail} disponível(is)`}
-                    className={`flex h-12 min-w-12 items-center justify-center rounded-full border px-3 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                      soldOut
-                        ? "cursor-not-allowed border-border/60 bg-surface text-muted line-through opacity-50"
-                        : size === itemSize
-                          ? "border-accent bg-accent text-white"
-                          : "border-border bg-white hover:border-accent"
-                    }`}
-                  >
-                    {itemSize}
-                  </button>
-                );
-              })}
-            </div>
-            <div className="mt-4">
-              <SizeFinder sizes={product.sizes} />
-            </div>
-            {size != null && (
-              <ScarcityNote available={availableFor(size)} isLowStock={product.isLowStock} />
-            )}
-          </div>
-
-          <p className="sr-only" aria-live="polite">
-            {liveMsg}
-          </p>
-
-          <button
-            onClick={handleClick}
-            disabled={soldOutSelected}
-            className={`mt-6 hidden w-full rounded-full py-4 text-sm font-bold text-white transition md:block ${
-              added
-                ? "bg-green-600"
-                : size
-                  ? "bg-accent hover:bg-accent-hover"
-                  : "bg-accent/90 hover:bg-accent"
-            } disabled:cursor-not-allowed disabled:opacity-50`}
-            aria-live="polite"
-          >
-            {added ? (
-              <span className="inline-flex items-center gap-2">
-                <Check size={17} /> Adicionado à sacola
-              </span>
-            ) : (
-              ctaLabel
-            )}
-          </button>
-          {nudge && (
-            <p className="mt-2 hidden text-center text-xs font-medium text-accent md:block" role="status">
-              Escolha um tamanho acima primeiro
-            </p>
-          )}
-          <p className="mt-2 hidden text-center text-[11px] text-muted md:block">
-            Pix ou cartão · frete pelo CEP
-          </p>
-
-          <div className="mt-4">
-            <ShippingCutoff />
-          </div>
-
-          <ShippingCalculator productPrice={product.price} />
-
-          <ul className="mt-8 space-y-4 border-t border-border pt-6 text-sm text-stone-600">
-            <li className="flex gap-3">
-              <Truck className="mt-0.5 shrink-0 text-accent" size={18} />
-              <div>
-                <p className="font-semibold text-stone-900">Frete com prazo real</p>
-                <p className="mt-0.5 text-xs leading-5">
-                  Calcule SEDEX ou PAC pelo CEP acima. No checkout você confirma o serviço — o prazo
-                  em dias úteis vem da cotação, não inventamos.
-                </p>
+              {/* Tamanho */}
+              <div className="mt-8">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-[15px] font-semibold" id="size-label">
+                    {product.category === "kits" ? "Tamanho dos dois pares" : "Tamanho"}
+                  </p>
+                  <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-stone-500">
+                    {size ? `Selecionado · ${size}` : "BR · obrigatório"}
+                  </span>
+                </div>
+                <div
+                  ref={sizeGroupRef}
+                  id="size-picker"
+                  tabIndex={-1}
+                  className={`mt-3 grid grid-cols-5 gap-2 outline-none sm:grid-cols-6 ${nudge ? "keeus-shake" : ""}`}
+                  role="group"
+                  aria-labelledby="size-label"
+                >
+                  {product.sizes.map((itemSize) => {
+                    const avail = availableFor(itemSize);
+                    const soldOut = avail < 1;
+                    const selected = size === itemSize;
+                    return (
+                      <button
+                        key={itemSize}
+                        type="button"
+                        disabled={soldOut}
+                        onClick={() => {
+                          setSize(itemSize);
+                          setLiveMsg(`Tamanho ${itemSize} selecionado`);
+                        }}
+                        aria-pressed={selected}
+                        aria-label={soldOut ? `Tamanho ${itemSize} — esgotado` : `Tamanho ${itemSize}`}
+                        className={`relative flex h-12 items-center justify-center rounded-xl border-[1.5px] font-mono text-sm font-medium transition ${
+                          soldOut
+                            ? "cursor-not-allowed border-line bg-sand/60 text-stone-500 line-through"
+                            : selected
+                              ? "border-ink bg-ink text-white"
+                              : "border-line bg-white hover:border-ink"
+                        }`}
+                      >
+                        {itemSize}
+                      </button>
+                    );
+                  })}
+                </div>
+                {nudge && (
+                  <p className="mt-2 text-xs font-semibold text-accent-ink" role="status">
+                    Escolha um tamanho para continuar
+                  </p>
+                )}
+                {size != null && <ScarcityNote available={availableFor(size)} isLowStock={product.isLowStock} />}
+                <div className="mt-4">
+                  <SizeFinder sizes={product.sizes} />
+                </div>
               </div>
-            </li>
-            <li className="flex gap-3">
-              <RotateCcw className="mt-0.5 shrink-0 text-accent" size={18} />
-              <div>
-                <p className="font-semibold text-stone-900">Trocas</p>
-                <p className="mt-0.5 text-xs leading-5">
-                  Regras em{" "}
-                  <Link href="/trocas" className="font-semibold text-accent underline underline-offset-2">
+
+              <p className="sr-only" aria-live="polite">
+                {liveMsg}
+              </p>
+
+              {/* CTA */}
+              <div className="mt-7 hidden gap-2 md:flex">
+                <button
+                  onClick={handleClick}
+                  disabled={soldOutSelected}
+                  className={`btn-primary flex-1 !min-h-14 !text-[15px] ${added ? "!bg-success" : ""}`}
+                >
+                  {added ? <Check size={18} /> : null}
+                  {ctaLabel}
+                </button>
+                <button
+                  onClick={() => toggleFav(product.slug)}
+                  aria-pressed={isFav}
+                  aria-label={isFav ? "Remover dos favoritos" : "Salvar nos favoritos"}
+                  className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-[1.5px] border-line transition hover:border-ink"
+                >
+                  <Heart size={20} className={isFav ? "fill-accent text-accent" : ""} />
+                </button>
+              </div>
+
+              <a
+                href={WHATSAPP.href(`Olá! Tenho uma dúvida sobre o ${product.name}.`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 flex items-center justify-center gap-2 rounded-full bg-sand py-3.5 text-sm font-semibold transition hover:bg-sand-2"
+              >
+                <WhatsAppGlyph className="h-4 w-4 text-[#128C4A]" />
+                Dúvida de tamanho? Fale no WhatsApp
+              </a>
+
+              <div className="mt-4">
+                <ShippingCutoff />
+              </div>
+
+              <ShippingCalculator productPrice={product.price} pairs={product.category === "kits" ? 2 : 1} />
+
+              <div className="mt-8 border-t border-line">
+                <Accordion title="Frete com prazo real" icon={<Truck size={18} />} defaultOpen>
+                  Calcule SEDEX ou PAC pelo CEP acima. No checkout você confirma o serviço — o prazo em dias
+                  úteis vem da cotação, contado após a confirmação do pagamento.
+                </Accordion>
+                <Accordion title="Trocas e devoluções" icon={<RotateCcw size={18} />}>
+                  Não serviu? Veja as condições na página de{" "}
+                  <Link href="/trocas" className="link-u link-u-on font-semibold text-ink">
                     trocas e devoluções
-                  </Link>
-                  .
-                </p>
+                  </Link>{" "}
+                  e fale com a gente antes de postar o produto.
+                </Accordion>
+                <Accordion title="Pagamento seguro" icon={<ShieldCheck size={18} />}>
+                  Pix ou cartão de crédito processados pelo Mercado Pago. O pedido só consta como pago após
+                  a confirmação.
+                </Accordion>
               </div>
-            </li>
-            <li className="flex gap-3">
-              <ShieldCheck className="mt-0.5 shrink-0 text-accent" size={18} />
-              <div>
-                <p className="font-semibold text-stone-900">Pix e cartão</p>
-                <p className="mt-0.5 text-xs leading-5">
-                  Pagamento via Mercado Pago. O pedido só consta como pago após confirmação.
-                </p>
-              </div>
-            </li>
-          </ul>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div className="pdp-sticky-bar fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 px-4 pt-3 shadow-[0_-8px_30px_-12px_rgba(0,0,0,0.18)] backdrop-blur-md md:hidden">
+      {/* Barra fixa mobile */}
+      <div className="pdp-sticky-bar fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/90 px-4 pt-3 backdrop-blur-xl md:hidden">
         <div className="mx-auto flex max-w-lg items-center gap-3">
           <div className="min-w-0 flex-1">
-            <p className="text-base font-semibold tabular-nums text-stone-900">
-              R$ {product.price.toFixed(2).replace(".", ",")}
-            </p>
-            <p className="truncate text-[11px] text-muted" title={product.name}>
-              {product.name}
+            <p className="font-mono text-base font-medium tabular-nums">{formatBRL(product.price)}</p>
+            <p className="truncate text-[11px] text-stone-500">
+              {size ? `Tamanho ${size}` : product.name.replace(/^Keeus\s+/i, "")}
             </p>
           </div>
           <button
             type="button"
             onClick={handleClick}
             disabled={soldOutSelected}
-            className={`min-h-12 flex-1 rounded-full px-4 text-sm font-bold text-white transition ${
-              added ? "bg-green-600" : "bg-accent active:bg-accent-hover"
-            } disabled:opacity-50`}
+            className={`btn-primary !min-h-12 flex-[1.4] !px-4 ${added ? "!bg-success" : ""}`}
           >
             {added ? (
-              <span className="inline-flex items-center justify-center gap-1.5">
-                <Check size={16} /> Sacola
-              </span>
+              <>
+                <Check size={16} /> Na sacola
+              </>
             ) : size ? (
               soldOutSelected ? "Esgotado" : "Adicionar à sacola"
             ) : (
@@ -344,11 +364,6 @@ export default function ProductDetail({
             )}
           </button>
         </div>
-        {nudge && (
-          <p className="mx-auto mt-1.5 max-w-lg text-center text-[11px] font-medium text-accent" role="status">
-            Selecione o tamanho acima
-          </p>
-        )}
       </div>
     </>
   );

@@ -1,4 +1,4 @@
-import { writeFileSync, readFileSync } from "fs";
+import { writeFileSync, readFileSync, readdirSync } from "fs";
 
 const src = readFileSync(new URL("../src/lib/products.ts", import.meta.url), "utf8");
 
@@ -94,17 +94,24 @@ values (${p.id}, '${esc(p.slug)}', '${esc(p.name)}', '${esc(p.category)}', '${es
 on conflict (id) do update set
   slug = excluded.slug,
   name = excluded.name,
+  category = excluded.category,
   price = excluded.price,
+  installment_price = excluded.installment_price,
+  installments = excluded.installments,
+  is_new = excluded.is_new,
+  is_limited_edition = excluded.is_limited_edition,
+  colors = excluded.colors,
   description = excluded.description,
   image = excluded.image,
-  gallery = excluded.gallery;`);
+  gallery = excluded.gallery,
+  original_price = excluded.original_price;`);
   lines.push("");
   const per = distributeStock(p.stock, p.sizes);
   p.sizes.forEach((size, i) => {
     const sku = buildSku(p.slug, size);
     lines.push(`insert into product_variants (product_id, slug, size, sku, stock, reserved)
 values (${p.id}, '${esc(p.slug)}', ${size}, '${esc(sku)}', ${per[i]}, 0)
-on conflict (sku) do update set stock = excluded.stock, product_id = excluded.product_id, slug = excluded.slug, size = excluded.size;`);
+on conflict (sku) do nothing; -- nunca sobrescreve estoque vivo ao re-rodar`);
   });
   lines.push("");
 }
@@ -112,3 +119,15 @@ on conflict (sku) do update set stock = excluded.stock, product_id = excluded.pr
 lines.push("commit;");
 writeFileSync(new URL("../supabase/migrations/002_seed_products.sql", import.meta.url), lines.join("\n") + "\n");
 console.log(`Seeded ${products.length} products`);
+
+// setup.sql = todas as migrações em ordem (cola-e-roda no SQL Editor do Supabase)
+const dir = new URL("../supabase/migrations/", import.meta.url);
+const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
+const setup = [
+  "-- KEEUS — setup completo do banco (gerado por scripts/generate-seed.mjs)",
+  "-- Cole no Supabase → SQL Editor → Run. Pode rodar de novo sem perder pedidos ou estoque.",
+  "",
+  ...files.map((f) => `-- ════════ ${f} ════════\n` + readFileSync(new URL(f, dir), "utf8")),
+].join("\n");
+writeFileSync(new URL("../supabase/setup.sql", import.meta.url), setup);
+console.log(`supabase/setup.sql ← ${files.join(", ")}`);

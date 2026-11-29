@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "framer-motion";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 type Props = {
   mp4: string;
@@ -23,7 +23,7 @@ export default function LazyVideo({
   lazy = true,
 }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = usePrefersReducedMotion();
   const [active, setActive] = useState(!lazy);
 
   useEffect(() => {

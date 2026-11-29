@@ -1,5 +1,43 @@
 # Commerce setup (Keeus)
 
+## Início rápido (15 minutos)
+
+1. **Banco** — crie um projeto no [Supabase](https://supabase.com) e rode `supabase/setup.sql` no SQL Editor
+   (ou `DATABASE_URL=... npm run db:setup`). É idempotente: rodar de novo não apaga pedidos nem sobrescreve estoque.
+2. **Variáveis** — copie `.env.example` para o Vercel (Settings → Environment Variables). O mínimo para vender:
+   `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET`, `ADMIN_PASSWORD`.
+3. **Correios** — com contrato, preencha `CORREIOS_USUARIO`, `CORREIOS_CODIGO_ACESSO`, `CORREIOS_CARTAO_POSTAGEM`
+   e `CORREIOS_CEP_ORIGEM`. Sem isso o frete usa a tabela estimada por região (o checkout funciona igual).
+4. **Conferir** — abra `/api/health` (status sem segredos) e `/api/health?deep=1` com usuário qualquer + `ADMIN_PASSWORD`
+   para testar banco e token dos Correios de verdade.
+
+Sem banco configurado, o checkout não quebra: o cliente recebe o botão **Finalizar pelo WhatsApp** com o pedido já montado.
+
+## Frete (Correios)
+
+- Cliente: `src/lib/shipping/correios.ts` — token por cartão de postagem (`/token/v1/autentica/cartaopostagem`, cache até `expiraEm`),
+  preço (`/preco/v1/nacional/{serviço}`) e prazo (`/prazo/v1/nacional/{serviço}`) de SEDEX (03220) e PAC (03298).
+- Peso/caixa por número de pares (kits contam 2) — ajuste com `FRETE_PESO_PAR_G` e `FRETE_CAIXA_*`.
+- Prazo final = prazo dos Correios + `FRETE_DIAS_MANUSEIO` (padrão 1). SEDEX grátis acima de `FRETE_GRATIS_ACIMA` (padrão 299,90; 0 desativa).
+- Falha/timeout da API → tabela estimada automaticamente. O pedido sempre recalcula o frete no servidor (preço do cliente é ignorado).
+- Serviços que o contrato precisa ter no cartão: **38202 (API Preços)** e **38210 (API Prazos)**.
+
+## Banco
+
+- `001_commerce.sql` — tabelas (produtos, variantes, pedidos, itens, clientes) com RLS fechado.
+- `002_seed_products.sql` — catálogo gerado de `src/lib/products.ts` (`npm run db:seed` regenera e atualiza `setup.sql`).
+- `003_atomic_stock_leads.sql` — reserva/baixa de estoque atômicas (RPC), transição de pedido idempotente
+  (webhook duplicado não baixa estoque 2x), `updated_at` automático e tabela `leads` (newsletter + contato).
+
+## Testes
+
+- `npm test` — unitários (frete, Correios com API simulada, adapters) + `setup.sql` rodando em Postgres real em memória (PGlite).
+- `npm run build && npm run test:e2e` — Playwright desktop + mobile (todas as páginas, carrossel, busca, compra rápida, PDP, checkout).
+- CI: `.github/workflows/ci.yml` roda tudo em cada PR.
+
+---
+
+
 Foundation for orders + inventory with Mercado Pago (Pix/card BR) and Supabase/Postgres. Works **without** live credentials: graceful 503s, atendimento fallback, and a **dev-only** file adapter.
 
 ## Stock policy
@@ -23,7 +61,8 @@ Foundation for orders + inventory with Mercado Pago (Pix/card BR) and Supabase/P
 | `NEXT_PUBLIC_SITE_URL` | Back URLs | e.g. `https://valdecikeeus.vercel.app` |
 | `ADMIN_PASSWORD` | `/admin` Basic auth | Or use with Basic user:anything |
 | `ADMIN_TOKEN` | `/admin` query/cookie | Optional; falls back to `ADMIN_PASSWORD` |
-| `N8N_LEADS_WEBHOOK_URL` | Contact/leads | Existing leads API |
+| `N8N_LEADS_WEBHOOK_URL` | Contact/leads | Opcional — leads também vão para a tabela `leads` |
+| `CORREIOS_*` / `FRETE_*` | Frete real | Ver `.env.example` |
 
 No secrets belong in the repo. Use Vercel project env / `.env.local`.
 

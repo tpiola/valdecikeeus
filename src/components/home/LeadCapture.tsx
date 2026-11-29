@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, Send } from "lucide-react";
+import { ArrowRight, Check, Loader2 } from "lucide-react";
 
 export default function LeadCapture() {
   const [name, setName] = useState("");
@@ -17,7 +17,7 @@ export default function LeadCapture() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email }),
       });
-      if (!response.ok) throw new Error("Não foi possível concluir a inscrição.");
+      if (!response.ok) throw new Error("fail");
       setStatus("done");
     } catch {
       setStatus("error");
@@ -25,71 +25,71 @@ export default function LeadCapture() {
   };
 
   return (
-    <section className="relative overflow-hidden bg-surface py-16 md:py-20">
-      <div className="mx-auto max-w-xl px-4 text-center md:px-8">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
-          Novidades
-        </p>
-        <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-stone-900 md:text-4xl">
-          Lançamentos e reposições
-        </h2>
-        <p className="mt-3 text-sm text-muted">
-          Novos modelos e reposições da coleção, direto no seu e-mail. Sem spam, sem empurrar outra coisa.
-        </p>
-
-        {status === "done" ? (
-          <p className="mt-8 font-display text-lg text-accent">
-            Inscrição confirmada! Fique de olho na sua caixa de entrada.
-          </p>
-        ) : (
-          <>
-          {status === "error" && (
-            <p role="alert" className="mt-6 text-sm font-semibold text-red-700">
-              Não foi possível concluir agora. Confira os dados e tente novamente.
+    <section className="container-x pb-16 md:pb-24">
+      <div className="grain relative overflow-hidden rounded-[32px] bg-accent px-6 py-14 text-ink md:px-14 md:py-20">
+        <div aria-hidden className="pointer-events-none absolute -right-10 -top-16 select-none font-display text-[18rem] font-semibold leading-none tracking-[-0.06em] text-ink/[0.07] md:text-[26rem]">
+          new
+        </div>
+        <div className="relative z-[2] grid gap-10 md:grid-cols-12 md:items-end">
+          <div className="md:col-span-6">
+            <p className="eyebrow">Lista Keeus</p>
+            <h2 className="display-lg mt-4">Lançamentos e reposições primeiro.</h2>
+            <p className="mt-5 max-w-md text-[15px] font-medium leading-7 text-ink/75">
+              Novos modelos e volta de numeração direto no seu e-mail. Sem spam, sem empurrar outra coisa.
             </p>
-          )}
-          <form
-            onSubmit={handleSubmit}
-            className="mt-8 flex flex-col gap-3 sm:flex-row"
-          >
-            <label className="sr-only" htmlFor="lead-name">Nome</label>
-            <input
-              id="lead-name"
-              required
-              name="name"
-              autoComplete="name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Seu nome"
-              className="flex-1 rounded-full border border-border bg-background px-5 py-3 text-sm outline-none focus:border-[var(--accent)]"
-            />
-            <label className="sr-only" htmlFor="lead-email">E-mail</label>
-            <input
-              id="lead-email"
-              required
-              type="email"
-              name="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Seu melhor e-mail"
-              className="flex-1 rounded-full border border-border bg-background px-5 py-3 text-sm outline-none focus:border-[var(--accent)]"
-            />
-            <button
-              type="submit"
-              disabled={status === "loading"}
-              className="flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-xs font-bold uppercase tracking-widest text-accent-fore transition-transform hover:scale-105 disabled:opacity-60"
-            >
-              {status === "loading" ? (
-                <Loader2 size={16} className="animate-spin" />
-              ) : (
-                <Send size={16} />
-              )}
-              Inscrever
-            </button>
-          </form>
-          </>
-        )}
+          </div>
+          <div className="md:col-span-6">
+            {status === "done" ? (
+              <p className="flex items-center gap-3 font-display text-2xl font-medium" role="status">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-ink text-accent">
+                  <Check size={20} />
+                </span>
+                Inscrição confirmada. Até já!
+              </p>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-3">
+                {status === "error" && (
+                  <p role="alert" className="text-sm font-bold">
+                    Não foi possível concluir agora. Confira os dados e tente novamente.
+                  </p>
+                )}
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <label className="sr-only" htmlFor="lead-name">Nome</label>
+                  <input
+                    id="lead-name"
+                    required
+                    name="name"
+                    autoComplete="name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Seu nome"
+                    className="min-h-14 rounded-full border-[1.5px] border-ink/25 bg-paper/30 px-6 text-base font-medium text-ink outline-none transition placeholder:text-ink/55 focus:border-ink focus:bg-paper/60"
+                  />
+                  <label className="sr-only" htmlFor="lead-email">E-mail</label>
+                  <input
+                    id="lead-email"
+                    required
+                    type="email"
+                    name="email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Seu melhor e-mail"
+                    className="min-h-14 rounded-full border-[1.5px] border-ink/25 bg-paper/30 px-6 text-base font-medium text-ink outline-none transition placeholder:text-ink/55 focus:border-ink focus:bg-paper/60"
+                  />
+                </div>
+                <button type="submit" disabled={status === "loading"} className="btn-primary on-accent w-full !min-h-14">
+                  {status === "loading" ? <Loader2 size={18} className="animate-spin" /> : null}
+                  Quero receber
+                  <ArrowRight size={18} className="btn-arrow" />
+                </button>
+                <p className="text-xs font-medium text-ink/65">
+                  Ao se inscrever você concorda com a nossa política de privacidade.
+                </p>
+              </form>
+            )}
+          </div>
+        </div>
       </div>
     </section>
   );

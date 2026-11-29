@@ -1,62 +1,70 @@
-import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { Product } from "@/lib/types";
+import { ArrowRight } from "lucide-react";
+import type { Product } from "@/lib/types";
 import ProductCard from "@/components/product/ProductCard";
 import Reveal from "@/components/ui/Reveal";
 
 export default function ProductGrid({
   title,
+  eyebrow,
   subtitle,
   products,
   viewAllHref,
   headingAs = "h2",
+  showHeader = true,
+  className = "",
 }: {
-  title: string;
+  title?: string;
+  eyebrow?: string;
   subtitle?: string;
   products: Product[];
   viewAllHref?: string;
   headingAs?: "h1" | "h2";
+  showHeader?: boolean;
+  className?: string;
 }) {
   const Heading = headingAs;
 
   return (
-    <section className="bg-white px-4 py-14 md:px-8 md:py-16">
-      <div className="mx-auto max-w-7xl">
-        {/* Header */}
-        <Reveal>
-          <div className="mb-10 flex items-end justify-between gap-4">
-            <div>
-              <Heading className="font-display text-2xl font-extrabold tracking-tight text-foreground md:text-3xl">
-                {title}
-              </Heading>
-              {subtitle && (
-                <p className="mt-1.5 text-sm text-muted">{subtitle}</p>
-              )}
-            </div>
-            {viewAllHref && (
-              <Link
-                href={viewAllHref}
-                className="group flex shrink-0 items-center gap-1.5 text-sm font-semibold text-accent transition-colors hover:text-accent-hover"
-              >
-                Ver todos{" "}
-                <ArrowRight
-                  size={15}
-                  className="transition-transform duration-300 group-hover:translate-x-1"
-                />
-              </Link>
-            )}
+    <section className={`container-x py-16 md:py-24 ${className}`}>
+      {showHeader && title && (
+        <div className="mb-10 flex flex-wrap items-end justify-between gap-6 md:mb-14">
+          <div>
+            {eyebrow && <p className="eyebrow text-accent-ink">{eyebrow}</p>}
+            <Heading className="display-lg mt-3">
+              {title}
+            </Heading>
+            {subtitle && <p className="mt-4 max-w-lg text-[15px] leading-7 text-stone-600">{subtitle}</p>}
           </div>
-        </Reveal>
+          {viewAllHref && (
+            <Link href={viewAllHref} className="btn btn-outline" data-magnetic>
+              Ver tudo
+              <ArrowRight size={16} className="btn-arrow" />
+            </Link>
+          )}
+        </div>
+      )}
 
-        {/* Grid — cards entram em cascata leve */}
-        <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-3 xl:grid-cols-4">
+      {!showHeader && <h2 className="sr-only">Produtos</h2>}
+      {products.length > 0 ? (
+        <div className="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 md:gap-y-14 lg:grid-cols-3 xl:grid-cols-4">
           {products.map((product, i) => (
-            <Reveal key={product.id} delay={Math.min(i % 4, 3) * 70}>
-              <ProductCard product={product} />
+            <Reveal key={product.id} delay={(i % 4) * 70}>
+              <ProductCard product={product} priority={i < 2} />
             </Reveal>
           ))}
         </div>
-      </div>
+      ) : (
+        <div className="rounded-[28px] border border-dashed border-border-mid bg-sand/50 px-6 py-20 text-center">
+          <p className="display-md">Nada por aqui… ainda.</p>
+          <p className="mx-auto mt-3 max-w-sm text-sm text-stone-600">
+            Tente outra cor, outro modelo ou veja a coleção completa.
+          </p>
+          <Link href="/colecao" className="btn-primary mt-8">
+            Ver coleção completa
+          </Link>
+        </div>
+      )}
     </section>
   );
 }

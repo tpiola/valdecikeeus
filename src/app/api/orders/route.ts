@@ -51,7 +51,9 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         error: "orders_unavailable",
-        message: getPersistenceUnavailableMessage(),
+        message:
+          "Nosso checkout online está em configuração. Finalize pelo WhatsApp — a gente confirma tamanho, frete e pagamento na hora.",
+        detail: getPersistenceUnavailableMessage(),
       },
       { status: 503, headers: { "Cache-Control": "no-store" } }
     );
@@ -86,8 +88,14 @@ export async function POST(req: NextRequest) {
   }
 
   const cep = body.shipping.cep || body.customer.address.cep;
-  const resolved = resolveShippingForOrder({
+  const pares = body.items.reduce((acc, item) => {
+    const product = getCatalogProduct(item.slug);
+    return acc + (Number(item.qty) || 0) * (product?.category === "kits" ? 2 : 1);
+  }, 0);
+
+  const resolved = await resolveShippingForOrder({
     cep,
+    pares,
     service: body.shipping.service,
     clientPrice: body.shipping.price,
     subtotal: sub,

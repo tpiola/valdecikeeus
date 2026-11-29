@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { CreditCard, QrCode, Ruler, Camera } from "lucide-react";
 
 const ITEMS = [
@@ -19,7 +18,7 @@ const ITEMS = [
   },
   {
     icon: Camera,
-    label: "Foto real",
+    label: "Numeração 34–45",
     detail: "O par que você vê é o que chega",
   },
 ] as const;
@@ -44,7 +43,7 @@ export default function TrustStrip({
           <div key={item.label} className="flex items-start gap-3">
             <Icon
               size={18}
-              className={`mt-0.5 shrink-0 ${dark ? "text-[#ff8a55]" : "text-[#FF5F1F]"}`}
+              className={`mt-0.5 shrink-0 ${dark ? "text-accent" : "text-ink"}`}
             />
             <div>
               <p className={`text-sm font-semibold ${dark ? "text-white" : "text-stone-900"}`}>

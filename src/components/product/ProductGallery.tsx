@@ -1,8 +1,39 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState, ViewTransition } from "react";
 import Image from "next/image";
 
+function ZoomImage({ src, alt, priority }: { src: string; alt: string; priority?: boolean }) {
+  const [zoom, setZoom] = useState(false);
+  const [origin, setOrigin] = useState("50% 50%");
+  return (
+    <div
+      className="relative h-full w-full cursor-zoom-in overflow-hidden"
+      onPointerEnter={(e) => e.pointerType === "mouse" && setZoom(true)}
+      onPointerLeave={() => setZoom(false)}
+      onPointerMove={(e) => {
+        if (e.pointerType !== "mouse") return;
+        const r = e.currentTarget.getBoundingClientRect();
+        setOrigin(`${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`);
+      }}
+    >
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        priority={priority}
+        sizes="(max-width: 1024px) 100vw, 60vw"
+        className="object-contain p-8 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] md:p-12"
+        style={{ transformOrigin: origin, transform: zoom ? "scale(1.9)" : "scale(1)" }}
+      />
+    </div>
+  );
+}
+
+/**
+ * Desktop: grade editorial (1ª foto grande + pares) com zoom que segue o mouse.
+ * Mobile: carrossel com snap e contador.
+ */
 export default function ProductGallery({
   slug,
   gallery,
@@ -12,63 +43,98 @@ export default function ProductGallery({
   gallery?: string[];
   alt: string;
 }) {
-  const images = gallery && gallery.length > 0 ? gallery : [];
+  const images = gallery && gallery.length > 0 ? gallery : [`/products/${slug}/angles/angle-01.png`];
   const [active, setActive] = useState(0);
+  const railRef = useRef<HTMLDivElement>(null);
 
-  if (images.length === 0) {
-    return (
-      <div className="flex aspect-square items-center justify-center rounded-2xl bg-surface">
-        <Image src={`/products/${slug}/angles/angle-01.png`} alt={alt} fill className="object-contain p-6" />
-      </div>
-    );
+  function goTo(i: number) {
+    const rail = railRef.current;
+    if (!rail) return;
+    rail.scrollTo({ left: rail.clientWidth * i, behavior: "smooth" });
   }
 
   return (
     <div>
-      {/* Foto principal — fade entre fotos, zoom suave no hover */}
-      <div className="group relative aspect-square overflow-hidden rounded-2xl bg-surface">
-        <Image
-          key={active}
-          src={images[active]}
-          alt={`${alt} — foto ${active + 1} de ${images.length}`}
-          fill
-          priority={active === 0}
-          sizes="(max-width: 1024px) 100vw, 50vw"
-          className="keeus-photo-fade object-contain p-6 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform group-hover:scale-[1.12] md:p-10"
-        />
-        <span className="absolute bottom-3 right-3 rounded-full bg-black/70 px-2.5 py-1 text-[11px] font-semibold text-white">
-          {active + 1}/{images.length}
-        </span>
-      </div>
-
-      {/* Miniaturas */}
-      {images.length > 1 && (
-        <div className="mt-3 grid grid-cols-4 gap-2" role="tablist" aria-label="Fotos do produto">
+      {/* Mobile */}
+      <div className="relative -mx-5 md:hidden">
+        <div
+          ref={railRef}
+          className="rail !auto-cols-[100%] !gap-0"
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            setActive(Math.round(el.scrollLeft / el.clientWidth));
+          }}
+          aria-label="Fotos do produto"
+        >
           {images.map((src, i) => (
+            <div key={src + i} className="relative aspect-square bg-sand">
+              {i === 0 ? (
+                <ViewTransition name={`product-${slug}`} share="morph" default="none">
+                  <Image
+                    src={src}
+                    alt={`${alt} — foto 1 de ${images.length}`}
+                    fill
+                    priority
+                    sizes="100vw"
+                    className="object-contain p-8"
+                  />
+                </ViewTransition>
+              ) : (
+                <Image
+                  src={src}
+                  alt={`${alt} — foto ${i + 1} de ${images.length}`}
+                  fill
+                  sizes="100vw"
+                  className="object-contain p-8"
+                />
+              )}
+            </div>
+          ))}
+        </div>
+        <div className="absolute inset-x-0 bottom-2 flex items-center justify-center gap-1">
+          {images.map((_, i) => (
             <button
-              key={src + i}
+              key={i}
               type="button"
-              role="tab"
-              aria-selected={active === i}
+              onClick={() => goTo(i)}
               aria-label={`Ver foto ${i + 1}`}
-              onClick={() => setActive(i)}
-              className={`relative aspect-square overflow-hidden rounded-xl bg-surface transition-all duration-200 ${
-                active === i
-                  ? "ring-2 ring-accent ring-offset-2"
-                  : "opacity-70 ring-1 ring-transparent hover:opacity-100 hover:ring-stone-300"
-              }`}
+              aria-current={active === i}
+              className="flex h-6 min-w-6 items-center justify-center"
             >
-              <Image
-                src={src}
-                alt=""
-                fill
-                sizes="160px"
-                className="object-contain p-2 transition-transform duration-300 hover:scale-110"
+              <span
+                className={`h-1.5 rounded-full transition-all duration-500 ${active === i ? "w-6 bg-ink" : "w-1.5 bg-ink/25"}`}
               />
             </button>
           ))}
         </div>
-      )}
+      </div>
+
+      {/* Desktop */}
+      <div className="hidden grid-cols-2 gap-3 md:grid">
+        {images.map((src, i) => {
+          const lastAlone = i > 0 && i === images.length - 1 && (images.length - 1) % 2 === 1;
+          return (
+          <figure
+            key={src + i}
+            className={`relative overflow-hidden rounded-[22px] bg-sand ${
+              i === 0 ? "col-span-2 aspect-[5/4]" : lastAlone ? "col-span-2 aspect-[2/1]" : "aspect-square"
+            }`}
+          >
+            {i === 0 ? (
+              <ViewTransition name={`product-${slug}`} share="morph" default="none">
+                <div className="absolute inset-0" data-cursor="Zoom">
+                  <ZoomImage src={src} alt={`${alt} — foto 1 de ${images.length}`} priority />
+                </div>
+              </ViewTransition>
+            ) : (
+              <div className="absolute inset-0" data-cursor="Zoom">
+                <ZoomImage src={src} alt={`${alt} — foto ${i + 1} de ${images.length}`} />
+              </div>
+            )}
+          </figure>
+          );
+        })}
+      </div>
     </div>
   );
 }

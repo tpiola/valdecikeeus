@@ -1,14 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
-import {
-  motion,
-  useScroll,
-  useTransform,
-  useReducedMotion,
-} from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { ArrowRight } from "lucide-react";
 import { PRODUCTS } from "@/lib/products";
+import { formatBRL } from "@/lib/format";
 import LazyVideo from "@/components/ui/LazyVideo";
 
 const FRAMES = [
@@ -20,7 +17,7 @@ const FRAMES = [
       poster: "/videos/posters/story-toledo-rua.webp",
     },
     eyebrow: "Na rua",
-    title: "Slide firme o dia inteiro",
+    title: "Firme o dia inteiro.",
     copy: "Faixa larga, palmilha anatômica, solado que aguenta. Do café da manhã ao fim da tarde sem trocar o pé.",
   },
   {
@@ -31,7 +28,7 @@ const FRAMES = [
       poster: "/videos/posters/story-malibu.webp",
     },
     eyebrow: "Na praia",
-    title: "Chinelo de dedo que seca rápido",
+    title: "Seca antes do sol ir embora.",
     copy: "Leve e flexível. Sai da água, seca na sombra, volta pra mesa.",
   },
   {
@@ -42,200 +39,164 @@ const FRAMES = [
       poster: "/videos/posters/story-bahamas.webp",
     },
     eyebrow: "Em casa",
-    title: "O par que some no dia a dia",
+    title: "O par que some no dia a dia.",
     copy: "Café com café: discreto, confortável, combina com roupa clara e escura.",
   },
 ] as const;
 
 type Frame = (typeof FRAMES)[number];
 
-function StoryCopy({
-  productSlug,
-  eyebrow,
-  title,
-  copy,
-}: Pick<Frame, "productSlug" | "eyebrow" | "title" | "copy">) {
-  const product = PRODUCTS.find((p) => p.slug === productSlug) ?? PRODUCTS[0];
-  return (
-    <div className="max-w-md">
-      <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#FF5F1F]">
-        {eyebrow}
-      </p>
-      <h3 className="mt-2 font-display text-2xl font-semibold tracking-tight text-stone-900 md:text-3xl">
-        {title}
-      </h3>
-      <p className="mt-3 text-sm leading-relaxed text-stone-600 md:text-base">
-        {copy}
-      </p>
-      <Link
-        href={`/produto/${product.slug}`}
-        className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-stone-900 transition-colors hover:text-[#e04e0e]"
-      >
-        Ver {product.name}
-        <span aria-hidden>→</span>
-      </Link>
-    </div>
-  );
+function productFor(slug: string) {
+  return PRODUCTS.find((p) => p.slug === slug) ?? PRODUCTS[0];
 }
 
-function StoryMedia({
-  productSlug,
-  video,
-  scale,
-}: {
-  productSlug: string;
-  video: Frame["video"];
-  scale?: ReturnType<typeof useTransform<number, number>>;
-}) {
-  const inner = (
-    <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-white shadow-[0_24px_50px_-24px_rgba(26,26,26,0.35)] md:aspect-square">
+function Media({ video }: { video: Frame["video"] }) {
+  return (
+    <div className="relative h-full w-full overflow-hidden rounded-[28px] bg-white" data-cursor="Play">
       <LazyVideo
         mp4={video.mp4}
         webm={video.webm}
         poster={video.poster}
-        className="absolute inset-0 h-full w-full object-cover"
+        className="absolute inset-0 h-full w-full object-contain"
       />
     </div>
   );
-  if (!scale) return inner;
-  return <motion.div style={{ scale }}>{inner}</motion.div>;
+}
+
+function ShopLink({ slug }: { slug: string }) {
+  const p = productFor(slug);
+  return (
+    <Link href={`/produto/${p.slug}`} className="btn btn-outline mt-8">
+      {p.name.replace(/^Keeus\s+/i, "")} · {formatBRL(p.price)}
+      <ArrowRight size={16} className="btn-arrow" />
+    </Link>
+  );
 }
 
 /**
- * Mobile: stack vertical (sem absolute overlap).
- * Desktop: sticky pin + crossfade; sticky top = --header-offset.
+ * Desktop: seção fixa, cópia troca e a mídia sobe em cortina.
+ * Mobile / motion reduzido: lista vertical simples.
  */
 export default function ScrollStory() {
   const ref = useRef<HTMLElement>(null);
-  const reduceMotion = useReducedMotion();
+  const pinRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLSpanElement>(null);
+  const reduce = usePrefersReducedMotion();
+  const [active, setActive] = useState(0);
 
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start start", "end end"],
-  });
+  // Progresso do trecho fixo → frame ativo + barra (rAF, sem re-render por pixel)
+  useEffect(() => {
+    if (reduce) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const el = pinRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const total = r.height - window.innerHeight;
+      const p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0;
+      if (barRef.current) barRef.current.style.transform = `scaleX(${p})`;
+      const next = Math.min(FRAMES.length - 1, Math.floor(p * FRAMES.length * 0.999));
+      setActive((prev) => (prev === next ? prev : next));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [reduce]);
 
-  const progressWidth = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
+  const intro = (
+    <div>
+      <p className="eyebrow text-stone-500">Do pé ao lugar</p>
+      <h2 className="display-xl mt-4">Um par pra cada momento.</h2>
+    </div>
+  );
 
   return (
-    <section ref={ref} className="relative bg-[#f6f3ef]">
-      {/* Mobile — stack limpo */}
-      <div className="mx-auto max-w-7xl px-4 py-16 md:hidden">
-        <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#e04e0e]">
-          Do pé ao lugar
-        </p>
-        <h2 className="mt-3 max-w-xl font-display text-3xl font-semibold tracking-tight text-stone-900">
-          Um par pra cada momento.
-        </h2>
-        <div className="mt-10 flex flex-col gap-14">
-          {FRAMES.map((frame) => (
-            <div key={frame.productSlug} className="flex flex-col gap-6">
-              <StoryMedia
-                productSlug={frame.productSlug}
-                video={frame.video}
-              />
-              <StoryCopy
-                productSlug={frame.productSlug}
-                eyebrow={frame.eyebrow}
-                title={frame.title}
-                copy={frame.copy}
-              />
-            </div>
+    <section ref={ref} className="relative bg-paper">
+      {/* Mobile / reduzido */}
+      <div className={`container-x section-y ${reduce ? "" : "md:hidden"}`}>
+        {intro}
+        <div className="mt-14 flex flex-col gap-16">
+          {FRAMES.map((f) => (
+            <article key={f.productSlug} className="reveal">
+              <div className="aspect-[4/3]">
+                <Media video={f.video} />
+              </div>
+              <p className="eyebrow mt-6 text-accent-ink">{f.eyebrow}</p>
+              <h3 className="display-md mt-3">{f.title}</h3>
+              <p className="mt-3 text-[15px] leading-7 text-stone-600">{f.copy}</p>
+              <ShopLink slug={f.productSlug} />
+            </article>
           ))}
         </div>
       </div>
 
-      {/* Desktop — sticky pin */}
-      <div className="relative hidden md:block">
-        <div
-          className="sticky z-[1] h-[min(88svh,780px)] overflow-hidden"
-          style={{ top: "var(--header-offset)" }}
-        >
-          <div className="absolute inset-x-0 top-0 z-20 h-0.5 bg-stone-200/80">
-            <motion.div
-              style={{ width: progressWidth }}
-              className="h-full bg-[#FF5F1F]"
-            />
-          </div>
-
-          <div className="mx-auto flex h-full max-w-7xl flex-col justify-center px-8 py-16">
-            <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#e04e0e]">
-              Do pé ao lugar
-            </p>
-            <h2 className="mt-3 max-w-xl font-display text-3xl font-semibold tracking-tight text-stone-900 md:text-4xl">
-              Um par pra cada momento.
-            </h2>
-
-            <div className="relative mt-12 min-h-[400px]">
-              {FRAMES.map((frame, i) => (
-                <StoryFrame
-                  key={frame.productSlug}
-                  index={i}
-                  total={FRAMES.length}
-                  progress={scrollYProgress}
-                  reduceMotion={!!reduceMotion}
-                  {...frame}
-                />
-              ))}
+      {/* Desktop fixo */}
+      {!reduce && (
+        <div ref={pinRef} className="relative hidden h-[300vh] md:block">
+          <div className="sticky top-0 flex h-[100svh] flex-col overflow-hidden pb-10 pt-[calc(var(--header-h)+2rem)]">
+            <div className="container-x w-full">{intro}</div>
+            <div className="container-x mt-10 grid min-h-0 w-full flex-1 grid-cols-12 gap-10">
+              <div className="relative col-span-5 flex flex-col">
+                <div className="flex items-center">
+                  <span className="relative h-px flex-1 bg-line">
+                    <span
+                      ref={barRef}
+                      className="absolute inset-0 origin-left bg-ink"
+                      style={{ transform: "scaleX(0)" }}
+                    />
+                  </span>
+                </div>
+                <div className="relative flex-1">
+                  {FRAMES.map((f, i) => (
+                    <div
+                      key={f.productSlug}
+                      aria-hidden={i !== active}
+                      inert={i !== active}
+                      className={`absolute inset-0 flex flex-col justify-center transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                        i === active
+                          ? "translate-y-0 opacity-100 delay-150"
+                          : i < active
+                            ? "-translate-y-8 opacity-0"
+                            : "translate-y-8 opacity-0"
+                      }`}
+                    >
+                      <p className="eyebrow text-accent-ink">{f.eyebrow}</p>
+                      <h3 className="display-lg mt-4 max-w-[12ch]">{f.title}</h3>
+                      <p className="mt-6 max-w-sm text-[17px] leading-7 text-stone-600">{f.copy}</p>
+                      <div>
+                        <ShopLink slug={f.productSlug} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="relative col-span-7 col-start-6 min-h-0">
+                {FRAMES.map((f, i) => (
+                  <div
+                    key={f.productSlug}
+                    className="absolute inset-0 transition-[clip-path] duration-[900ms] ease-[cubic-bezier(0.76,0,0.24,1)]"
+                    style={{
+                      zIndex: i,
+                      clipPath: i <= active ? "inset(0% 0% 0% 0% round 28px)" : "inset(100% 0% 0% 0% round 28px)",
+                    }}
+                  >
+                    <Media video={f.video} />
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
-
-        <div className="h-[160vh]" aria-hidden />
-      </div>
+      )}
     </section>
-  );
-}
-
-function StoryFrame({
-  index,
-  total,
-  progress,
-  reduceMotion,
-  productSlug,
-  video,
-  eyebrow,
-  title,
-  copy,
-}: {
-  index: number;
-  total: number;
-  progress: ReturnType<typeof useScroll>["scrollYProgress"];
-  reduceMotion: boolean;
-} & Frame) {
-  const start = index / total;
-  const end = (index + 1) / total;
-  const mid = (start + end) / 2;
-
-  const opacity = useTransform(
-    progress,
-    [start, mid - 0.02, mid + 0.02, end],
-    reduceMotion
-      ? [index === 0 ? 1 : 0, 1, 1, index === total - 1 ? 1 : 0]
-      : [0, 1, 1, 0]
-  );
-  const y = useTransform(
-    progress,
-    [start, mid, end],
-    reduceMotion ? [0, 0, 0] : [28, 0, -28]
-  );
-  const scale = useTransform(
-    progress,
-    [start, mid, end],
-    reduceMotion ? [1, 1, 1] : [0.96, 1, 0.98]
-  );
-
-  return (
-    <motion.div
-      style={{ opacity, y }}
-      className="absolute inset-0 grid grid-cols-2 items-center gap-10"
-    >
-      <StoryMedia productSlug={productSlug} video={video} scale={scale} />
-      <StoryCopy
-        productSlug={productSlug}
-        eyebrow={eyebrow}
-        title={title}
-        copy={copy}
-      />
-    </motion.div>
   );
 }

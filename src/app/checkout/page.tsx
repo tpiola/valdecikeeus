@@ -13,6 +13,8 @@ import {
   CreditCard,
 } from "lucide-react";
 import { useCartStore } from "@/lib/store/cart";
+import { WHATSAPP } from "@/lib/constants";
+import { formatBRL } from "@/lib/format";
 import ShippingCalculator, {
   type SelectedShippingQuote,
 } from "@/components/product/ShippingCalculator";
@@ -50,10 +52,11 @@ const emptyAddress = {
 };
 
 export default function CheckoutPage() {
-  const { items, total, clear } = useCartStore();
+  const { items, clear } = useCartStore();
   const [step, setStep] = useState<Step>("form");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [whatsFallback, setWhatsFallback] = useState(false);
   const [paymentNote, setPaymentNote] = useState<string | null>(null);
   const [paymentConfigured, setPaymentConfigured] = useState(false);
   const [order, setOrder] = useState<CreatedOrder | null>(null);
@@ -65,7 +68,8 @@ export default function CheckoutPage() {
     address: emptyAddress,
   });
 
-  const subtotal = useMemo(() => total(), [items, total]);
+  const subtotal = items.reduce((acc, i) => acc + i.product.price * i.quantity, 0);
+  const pairs = items.reduce((acc, i) => acc + i.quantity * (i.product.category === "kits" ? 2 : 1), 0);
   const shippingPrice = shipping?.price ?? 0;
   const orderTotal = Number((subtotal + shippingPrice).toFixed(2));
 
@@ -92,13 +96,13 @@ export default function CheckoutPage() {
 
   if (!items.length && step === "form") {
     return (
-      <section className="mx-auto flex min-h-[60vh] max-w-2xl flex-col items-center justify-center px-6 py-20 text-center">
-        <ShoppingBag size={40} className="text-accent" />
-        <h1 className="mt-5 text-3xl font-semibold text-stone-900">Sua sacola está vazia</h1>
+      <section className="container-x flex w-full min-h-[66vh] flex-col items-start justify-center py-20">
+        <ShoppingBag size={36} className="text-accent-ink" />
+        <h1 className="display-xl mt-6">Sua sacola está vazia.</h1>
         <p className="mt-3 max-w-md text-muted">
           Adicione um modelo e escolha o tamanho para continuar.
         </p>
-        <Link href="/colecao" className="btn-primary mt-8 rounded-full">
+        <Link href="/colecao" className="btn-primary mt-8">
           Ver coleção
         </Link>
       </section>
@@ -140,6 +144,7 @@ export default function CheckoutPage() {
         }),
       });
       const data = await res.json();
+      setWhatsFallback(res.status === 503 && data.error === "orders_unavailable");
       if (!res.ok) {
         throw new Error(
           data.message ||
@@ -200,11 +205,9 @@ export default function CheckoutPage() {
 
   if (step === "summary" && order) {
     return (
-      <section className="mx-auto max-w-3xl px-4 py-12 md:px-8 md:py-20">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Pedido reservado</p>
-        <h1 className="mt-2 text-3xl font-semibold text-stone-900 md:text-4xl">
-          Quase lá — finalize o pagamento
-        </h1>
+      <section className="container-x max-w-4xl pb-24 pt-10 md:pt-16">
+        <p className="eyebrow text-accent-ink">Pedido reservado</p>
+        <h1 className="display-lg mt-3">Quase lá — finalize o pagamento.</h1>
         <p className="mt-3 text-muted">
           Status: <strong className="text-foreground">aguardando pagamento</strong>. Nada foi
           cobrado ainda.
@@ -212,7 +215,7 @@ export default function CheckoutPage() {
 
         <CheckoutHoldTimer orderId={order.id} />
 
-        <div className="mt-8 rounded-2xl border border-border bg-white p-6">
+        <div className="mt-8 rounded-[24px] border border-line bg-white p-6 md:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-xs text-muted">Número do pedido</p>
@@ -220,12 +223,12 @@ export default function CheckoutPage() {
             </div>
             <Link
               href={`/pedido/${order.id}?token=${order.accessToken}`}
-              className="text-sm font-semibold text-accent underline underline-offset-2"
+              className="text-sm font-semibold text-accent-ink underline underline-offset-2"
             >
               Ver status do pedido
             </Link>
           </div>
-          <div className="mt-5 space-y-2 border-t border-border pt-5 text-sm">
+          <div className="mt-5 space-y-2 border-t border-line pt-5 text-sm">
             <div className="flex justify-between">
               <span className="text-muted">Subtotal</span>
               <span>R$ {order.subtotal.toFixed(2).replace(".", ",")}</span>
@@ -238,7 +241,7 @@ export default function CheckoutPage() {
               <span>R$ {order.shippingPrice.toFixed(2).replace(".", ",")}</span>
             </div>
             {order.shipping?.days != null && order.shipping.days > 0 && (
-              <p className="text-xs font-medium text-accent">
+              <p className="text-xs font-medium text-accent-ink">
                 Chega em {order.shipping.days}{" "}
                 {order.shipping.days === 1 ? "dia útil" : "dias úteis"}
               </p>
@@ -271,36 +274,36 @@ export default function CheckoutPage() {
   }
 
   const inputClass =
-    "mt-1.5 w-full min-h-12 rounded-lg border border-border bg-surface px-4 py-3 text-base outline-none transition focus:border-accent md:text-sm";
+    "field mt-2";
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-10 pb-32 md:px-8 md:py-16 md:pb-16">
+    <section className="container-x pb-36 pt-8 md:pb-24 md:pt-12">
       <Link
         href="/colecao"
-        className="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-accent"
+        className="link-u inline-flex items-center gap-2 text-sm font-semibold text-stone-600 hover:text-ink"
       >
         <ArrowLeft size={16} /> Continuar comprando
       </Link>
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_360px]">
+      <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_400px] lg:gap-14">
         <div>
-          <div className="checkout-progress -mx-4 mb-6 border-b border-border bg-white/95 px-4 py-3 md:-mx-0 md:rounded-xl md:border md:px-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--accent)]">Checkout</p>
+          <div className="checkout-progress -mx-5 mb-8 border-b border-line bg-paper/90 px-5 py-3 md:mx-0 md:rounded-full md:border md:px-6">
+            <p className="eyebrow text-accent-ink">Checkout seguro</p>
             <p className="mt-1 text-xs text-stone-600">
               {missingHints.length
                 ? `Passo atual — falta: ${missingHints.slice(0, 3).join(", ")}`
                 : "Pronto para criar o pedido · Pix ou cartão na próxima etapa"}
             </p>
           </div>
-          <h1 className="mt-2 text-3xl font-semibold text-stone-900 md:text-4xl">Finalize sua compra</h1>
+          <h1 className="display-lg mt-2">Finalize sua compra.</h1>
           <p className="mt-2 text-sm text-muted">
             Dados → frete com prazo real → Pix ou cartão. Sem boleto.
           </p>
 
-          <ul className="mt-8 divide-y divide-border rounded-2xl border border-border bg-white">
+          <ul className="mt-8 divide-y divide-line rounded-[24px] border border-line bg-white">
             {items.map((item) => (
               <li key={`${item.product.slug}-${item.size}`} className="flex gap-4 p-4 md:p-5">
-                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-surface md:h-24 md:w-24">
+                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-sand md:h-24 md:w-24">
                   <Image
                     src={item.product.image}
                     alt={item.product.name}
@@ -310,13 +313,13 @@ export default function CheckoutPage() {
                   />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <Link href={`/produto/${item.product.slug}`} className="font-semibold hover:text-accent">
+                  <Link href={`/produto/${item.product.slug}`} className="link-u font-semibold">
                     {item.product.name}
                   </Link>
                   <p className="mt-1 text-sm text-muted">
                     Tamanho {item.size} · Qtd {item.quantity}
                   </p>
-                  <p className="mt-2 font-semibold">
+                  <p className="mt-2 font-mono font-medium tabular-nums">
                     R$ {(item.product.price * item.quantity).toFixed(2).replace(".", ",")}
                   </p>
                 </div>
@@ -326,8 +329,8 @@ export default function CheckoutPage() {
 
           <form id="checkout-form" onSubmit={createOrder} className="mt-8 space-y-6">
             {/* 1. Contato — minimal first */}
-            <div className="rounded-2xl border border-border bg-white p-5 md:p-6">
-              <h2 className="text-lg font-semibold text-stone-900">1. Seus dados</h2>
+            <div className="rounded-[24px] border border-line bg-white p-5 md:p-8">
+              <h2 className="font-display text-2xl font-medium tracking-[-0.015em]">1. Seus dados</h2>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <label className="block text-sm sm:col-span-2">
                   <span className="font-semibold">Nome completo</span>
@@ -366,10 +369,10 @@ export default function CheckoutPage() {
             </div>
 
             {/* 2. Frete early — CEP first */}
-            <div className="rounded-2xl border border-border bg-white p-5 md:p-6">
-              <h2 className="text-lg font-semibold text-stone-900">2. Frete e prazo</h2>
+            <div className="rounded-[24px] border border-line bg-white p-5 md:p-8">
+              <h2 className="font-display text-2xl font-medium tracking-[-0.015em]">2. Frete e prazo</h2>
               <p className="mt-1 text-xs text-muted">
-                Informe o CEP para ver SEDEX e PAC com prazo em dias úteis.
+                Informe o CEP — SEDEX e PAC aparecem com preço e prazo em dias úteis.
               </p>
               <label className="mt-4 block text-sm">
                 <span className="font-semibold">CEP</span>
@@ -393,6 +396,7 @@ export default function CheckoutPage() {
                 <ShippingCalculator
                   key={customer.address.cep.replace(/\D/g, "").slice(0, 8) || "cep"}
                   productPrice={subtotal}
+                  pairs={pairs}
                   initialCep={customer.address.cep}
                   compact
                   autoCalculate
@@ -410,7 +414,7 @@ export default function CheckoutPage() {
                 />
               </div>
               {shipping?.days != null && shipping.days > 0 && (
-                <p className="mt-3 text-sm font-semibold text-accent" aria-live="polite">
+                <p className="mt-3 text-sm font-semibold text-accent-ink" aria-live="polite">
                   Chega em {shipping.days} {shipping.days === 1 ? "dia útil" : "dias úteis"} via{" "}
                   {shipping.service}
                 </p>
@@ -418,8 +422,8 @@ export default function CheckoutPage() {
             </div>
 
             {/* 3. Endereço restante */}
-            <div className="rounded-2xl border border-border bg-white p-5 md:p-6">
-              <h2 className="text-lg font-semibold text-stone-900">3. Endereço de entrega</h2>
+            <div className="rounded-[24px] border border-line bg-white p-5 md:p-8">
+              <h2 className="font-display text-2xl font-medium tracking-[-0.015em]">3. Endereço de entrega</h2>
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <label className="block text-sm sm:col-span-2">
                   <span className="font-semibold">Rua</span>
@@ -514,10 +518,35 @@ export default function CheckoutPage() {
               </div>
             </div>
 
-            {error && (
+            {error && !whatsFallback && (
               <p className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700" role="alert">
                 {error}
               </p>
+            )}
+            {error && whatsFallback && (
+              <div role="alert" className="rounded-[20px] bg-ink p-5 text-white">
+                <p className="text-sm leading-6 text-white/80">{error}</p>
+                <a
+                  href={WHATSAPP.href(
+                    [
+                      "Olá! Quero finalizar este pedido pelo site da Keeus:",
+                      ...items.map(
+                        (i) =>
+                          `• ${i.product.name} — tam. ${i.size} — ${i.quantity}x ${formatBRL(i.product.price)}`
+                      ),
+                      shipping ? `Frete: ${shipping.service} ${formatBRL(shipping.price)} (CEP ${shipping.cep})` : "",
+                      `Nome: ${customer.name}`,
+                    ]
+                      .filter(Boolean)
+                      .join("\n")
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-accent mt-4 w-full"
+                >
+                  Finalizar pelo WhatsApp
+                </a>
+              </div>
             )}
 
             {!canSubmit && missingHints.length > 0 && (
@@ -530,7 +559,7 @@ export default function CheckoutPage() {
             <button
               type="submit"
               disabled={!canSubmit}
-              className="hidden w-full items-center justify-center gap-2 rounded-full bg-accent px-5 py-4 text-sm font-semibold text-white hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 md:flex"
+              className="btn-primary hidden w-full !min-h-14 !text-[15px] md:flex"
             >
               {busy ? <Loader2 className="animate-spin" size={18} /> : null}
               {canSubmit
@@ -545,18 +574,18 @@ export default function CheckoutPage() {
           </form>
         </div>
 
-        <aside className="hidden h-fit rounded-2xl border border-border bg-stone-50 p-6 lg:sticky lg:top-28 lg:block">
-          <h2 className="text-lg font-semibold text-stone-900">Resumo</h2>
-          <div className="mt-5 space-y-3 border-b border-border pb-5 text-sm">
+        <aside className="hidden h-fit rounded-[28px] bg-ink p-7 text-white lg:sticky lg:top-[calc(var(--header-h)+1.5rem)] lg:block">
+          <h2 className="font-display text-2xl font-medium tracking-[-0.015em]">Resumo</h2>
+          <div className="mt-5 space-y-3 border-b border-white/15 pb-5 text-sm">
             <div className="flex justify-between">
-              <span className="text-muted">Subtotal</span>
-              <strong>R$ {subtotal.toFixed(2).replace(".", ",")}</strong>
+              <span className="text-white/55">Subtotal</span>
+              <strong className="font-mono font-medium">R$ {subtotal.toFixed(2).replace(".", ",")}</strong>
             </div>
             <div className="flex justify-between">
-              <span className="text-muted">
+              <span className="text-white/55">
                 Frete{shipping?.service ? ` (${shipping.service})` : ""}
               </span>
-              <strong>
+              <strong className="font-mono font-medium">
                 {shipping ? `R$ ${shippingPrice.toFixed(2).replace(".", ",")}` : "—"}
               </strong>
             </div>
@@ -566,26 +595,26 @@ export default function CheckoutPage() {
               </p>
             )}
           </div>
-          <div className="mt-5 flex justify-between text-base">
-            <span className="text-muted">Total</span>
-            <strong className="text-stone-900">R$ {orderTotal.toFixed(2).replace(".", ",")}</strong>
+          <div className="mt-5 flex items-baseline justify-between">
+            <span className="text-white/55">Total</span>
+            <strong className="font-mono text-3xl font-medium">R$ {orderTotal.toFixed(2).replace(".", ",")}</strong>
           </div>
-          <div className="mt-5 space-y-2 text-sm text-stone-600">
+          <div className="mt-5 space-y-2 text-sm text-white/75">
             <p className="flex items-center gap-2">
               <QrCode size={14} className="text-accent" /> Pix
             </p>
             <p className="flex items-center gap-2">
               <CreditCard size={14} className="text-accent" /> Cartão de crédito
             </p>
-            <p className="pt-1 text-xs text-muted">Sem boleto. Checkout via Mercado Pago.</p>
+            <p className="pt-1 text-xs text-white/55">Sem boleto. Checkout via Mercado Pago.</p>
           </div>
           <Link
             href="/contato?assunto=pedido"
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-full border border-border px-5 py-3 text-sm font-semibold text-stone-900 hover:border-accent"
+            className="btn btn-outline-light mt-6 w-full"
           >
             <MessageCircle size={16} /> Atendimento
           </Link>
-          <div className="mt-5 flex gap-2 text-xs text-muted">
+          <div className="mt-5 flex gap-2 text-xs text-white/55">
             <CheckCircle2 size={16} className="shrink-0 text-accent" />
             Nada é cobrado ao criar o pedido.
           </div>
@@ -593,7 +622,7 @@ export default function CheckoutPage() {
       </div>
 
       {/* Mobile sticky CTA */}
-      <div className="pdp-sticky-bar fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/95 px-4 pt-3 shadow-[0_-8px_30px_-12px_rgba(0,0,0,0.18)] backdrop-blur-md md:hidden">
+      <div className="pdp-sticky-bar fixed inset-x-0 bottom-0 z-40 border-t border-line bg-paper/90 px-4 pt-3 backdrop-blur-xl md:hidden">
         <div className="mx-auto flex max-w-lg flex-col gap-2">
           <div className="flex items-baseline justify-between text-sm">
             <span className="text-muted">Total</span>
@@ -602,7 +631,7 @@ export default function CheckoutPage() {
             </span>
           </div>
           {shipping?.days != null && shipping.days > 0 && (
-            <p className="text-[11px] font-medium text-accent">
+            <p className="text-[11px] font-medium text-accent-ink">
               Chega em {shipping.days} dias úteis · {shipping.service}
             </p>
           )}
@@ -611,7 +640,7 @@ export default function CheckoutPage() {
             type="submit"
             form="checkout-form"
             disabled={!canSubmit}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn-primary w-full !min-h-12"
           >
             {busy ? <Loader2 className="animate-spin" size={18} /> : null}
             {canSubmit

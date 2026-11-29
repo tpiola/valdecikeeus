@@ -39,6 +39,8 @@ export interface ShippingQuoteInput {
   price: number;
   /** Estimated business days. */
   days?: number;
+  /** Origem da cotação: API dos Correios ou tabela estimada. */
+  source?: "correios_api" | "tabela_estimada";
 }
 
 export interface ProductVariantStock {
