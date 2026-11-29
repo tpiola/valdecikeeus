@@ -13,9 +13,9 @@ export default async function AdminPage() {
   const orders = ordersRepo ? await ordersRepo.list(100) : [];
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-12 md:px-8">
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Admin</p>
-      <h1 className="mt-2 text-3xl font-bold">Pedidos</h1>
+    <section className="container-x pb-24 pt-10">
+      <p className="eyebrow text-accent-ink">Admin</p>
+      <h1 className="display-lg mt-3">Pedidos</h1>
       <p className="mt-2 text-sm text-muted">Área protegida — não indexar. Sem vazamento público.</p>
 
       <div className="mt-6 grid gap-3 rounded-2xl border border-border bg-surface p-4 text-sm sm:grid-cols-3">
@@ -76,6 +76,6 @@ export default async function AdminPage() {
           </table>
         </div>
       )}
-    </main>
+    </section>
   );
 }

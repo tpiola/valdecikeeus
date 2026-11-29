@@ -1,77 +1,25 @@
-"use client";
-
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 /**
- * Scroll reveal — starts visible if already in view (no empty-card flash).
- * Respects prefers-reduced-motion.
+ * Reveal por scroll-driven animation (CSS puro).
+ * Sem suporte ao recurso ou com motion reduzido, o conteúdo aparece normalmente.
  */
 export default function Reveal({
   children,
   delay = 0,
   className = "",
+  as: Tag = "div",
 }: {
   children: ReactNode;
+  /** ms (compat) — mapeado para 0–3 degraus de atraso */
   delay?: number;
   className?: string;
+  as?: "div" | "section" | "li" | "article";
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(true); // SSR + first paint: visible
-  const [armed, setArmed] = useState(false);
-  const [reduced, setReduced] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduced(mq.matches);
-    const el = ref.current;
-    if (!el || mq.matches) {
-      setVisible(true);
-      return;
-    }
-
-    // Only animate elements that are below the fold
-    const rect = el.getBoundingClientRect();
-    const inView = rect.top < window.innerHeight * 0.92 && rect.bottom > 0;
-    if (inView) {
-      setVisible(true);
-      setArmed(true);
-      return;
-    }
-
-    setVisible(false);
-    setArmed(true);
-    const obs = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          obs.disconnect();
-        }
-      },
-      { threshold: 0.1, rootMargin: "0px 0px -32px 0px" }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
-
-  if (reduced || !armed) {
-    return (
-      <div ref={ref} className={className}>
-        {children}
-      </div>
-    );
-  }
-
+  const step = Math.max(0, Math.min(3, Math.round(delay / 70)));
   return (
-    <div
-      ref={ref}
-      className={className}
-      style={{
-        opacity: visible ? 1 : 0,
-        transform: visible ? "translateY(0)" : "translateY(14px)",
-        transition: `opacity 0.55s cubic-bezier(0.16,1,0.3,1) ${delay}ms, transform 0.55s cubic-bezier(0.16,1,0.3,1) ${delay}ms`,
-      }}
-    >
+    <Tag className={`reveal ${className}`} data-d={step || undefined}>
       {children}
-    </div>
+    </Tag>
   );
 }

@@ -1,20 +1,46 @@
-import type { Metadata } from "next";
-import Script from "next/script";
-import { Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import { JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import CartDrawer from "@/components/cart/CartDrawer";
-import BackToTop from "@/components/ui/BackToTop";
-import { COMPANY, SITE } from "@/lib/constants";
+import FloatingActions from "@/components/ui/FloatingActions";
+import SmoothScroll from "@/components/ui/SmoothScroll";
+import { COMPANY, SITE, WHATSAPP } from "@/lib/constants";
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+const clash = localFont({
+  variable: "--font-clash",
   display: "swap",
+  src: [
+    { path: "../fonts/ClashDisplay-600.woff2", weight: "500 700", style: "normal" },
+  ],
+  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
 });
 
+const satoshi = localFont({
+  variable: "--font-satoshi",
+  display: "swap",
+  src: [
+    { path: "../fonts/Satoshi-400.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/Satoshi-500.woff2", weight: "500", style: "normal" },
+    { path: "../fonts/Satoshi-700.woff2", weight: "600 800", style: "normal" },
+  ],
+  fallback: ["ui-sans-serif", "system-ui", "sans-serif"],
+});
+
+const mono = JetBrains_Mono({
+  variable: "--font-jetbrains",
+  subsets: ["latin"],
+  display: "swap",
+  preload: false,
+  adjustFontFallback: true,
+});
+
+export const viewport: Viewport = {
+  themeColor: "#0a0a0a",
+  colorScheme: "light",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -71,6 +97,12 @@ export default function RootLayout({
     url: SITE.url,
     logo: `${SITE.url}/assets/real/logo.png`,
     email: COMPANY.email || undefined,
+    contactPoint: {
+      "@type": "ContactPoint",
+      telephone: "+" + WHATSAPP.number,
+      contactType: "customer service",
+      availableLanguage: "Portuguese",
+    },
     description:
       "Keeus — slides e chinelos de dedo com fotos reais, frete cotado pelo CEP e pagamento via Pix ou cartão.",
     address: {
@@ -84,58 +116,20 @@ export default function RootLayout({
 
 
 
-  const scrollObserverScript = `
-    (function() {
-      var bar = document.querySelector('.progress-bar');
-      if (bar) {
-        window.addEventListener('scroll', function() {
-          var docH = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-          var pct = docH > 0 ? (window.scrollY / docH) * 100 : 0;
-          bar.style.width = pct + '%';
-        }, { passive: true });
-      }
-
-      var observer = new IntersectionObserver(function(entries) {
-        entries.forEach(function(entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-            observer.unobserve(entry.target);
-          }
-        });
-      }, {
-        threshold: 0.15,
-        rootMargin: '0px 0px -40px 0px'
-      });
-
-      document.querySelectorAll('.reveal-fade, .reveal-scale').forEach(function(el) {
-        observer.observe(el);
-      });
-    })();
-  `;
-
   return (
     <html
       lang="pt-BR"
-      className={`${inter.variable} h-full antialiased`}
+      className={`${clash.variable} ${satoshi.variable} ${mono.variable} h-full`}
     >
-      <head>
-        <meta name="theme-color" content="#FF5F1F" />
-        <meta name="color-scheme" content="light" />
-      </head>
-      <body className="flex min-h-full flex-col bg-background text-foreground">
+      <body className="flex min-h-full flex-col bg-paper text-ink">
         <a
           href="#conteudo"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[10000] focus:rounded-full focus:bg-[#FF5F1F] focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-white"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[10000] focus:rounded-full focus:bg-accent focus:px-5 focus:py-3 focus:text-sm focus:font-bold focus:text-ink"
         >
           Ir para o conteúdo
         </a>
-        <div className="progress-bar" style={{ width: "0%" }} aria-hidden="true" />
-
-        <Script
-          id="scroll-observer"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{ __html: scrollObserverScript }}
-        />
+        <div className="progress-bar" aria-hidden="true" />
+        <SmoothScroll />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
@@ -161,10 +155,10 @@ export default function RootLayout({
           }}
         />
         <Header />
-        <main className="flex-1" id="conteudo">{children}</main>
+        <main className="flex-1" id="conteudo" tabIndex={-1}>{children}</main>
         <Footer />
         <CartDrawer />
-        <BackToTop />
+        <FloatingActions />
       </body>
     </html>
   );

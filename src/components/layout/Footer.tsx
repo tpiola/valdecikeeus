@@ -1,195 +1,147 @@
-"use client";
-
 import Link from "next/link";
 import Image from "next/image";
-import { COMPANY, SITE } from "@/lib/constants";
+import { ArrowUpRight } from "lucide-react";
+import { COMPANY, SITE, WHATSAPP } from "@/lib/constants";
 
-const shopLinks = [
-  { label: "Coleção", href: "/colecao" },
-  { label: "Slides", href: "/colecao?categoria=slides" },
-  { label: "Chinelos de dedo", href: "/colecao?categoria=flipflops" },
-  { label: "Kits", href: "/colecao?categoria=kits" },
-  { label: "Lançamentos", href: "/colecao?filtro=novos" },
+const columns = [
+  {
+    title: "Comprar",
+    links: [
+      { label: "Coleção completa", href: "/colecao" },
+      { label: "Slides", href: "/colecao?categoria=slides" },
+      { label: "Chinelo de dedo", href: "/colecao?categoria=flipflops" },
+      { label: "Kits", href: "/colecao?categoria=kits" },
+      { label: "Lançamentos", href: "/colecao?filtro=novos" },
+    ],
+  },
+  {
+    title: "Ajuda",
+    links: [
+      { label: "Perguntas frequentes", href: "/faq" },
+      { label: "Trocas e devoluções", href: "/trocas" },
+      { label: "Contato", href: "/contato" },
+      { label: "Favoritos", href: "/favoritos" },
+    ],
+  },
+  {
+    title: "Keeus",
+    links: [
+      { label: "Sobre a marca", href: "/sobre" },
+      { label: "Privacidade", href: "/privacidade" },
+      { label: "Termos de uso", href: "/termos" },
+    ],
+  },
 ];
 
-const helpLinks = [
-  { label: "Guia e dúvidas", href: "/faq" },
-  { label: "Trocas e devoluções", href: "/trocas" },
-  { label: "Contato", href: "/contato" },
-  { label: "Sobre a Keeus", href: "/sobre" },
-];
-
-const legalLinks = [
-  { label: "Privacidade", href: "/privacidade" },
-  { label: "Termos de uso", href: "/termos" },
-];
-
-/**
- * Footer editorial — quiet luxury, clear columns, honest trust.
- * Orange used sparingly. No invented CNPJ / Mercado Pago claims beyond Pix+card.
- */
+/** Footer editorial — colunas limpas + wordmark gigante. */
 export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-white/[0.06] bg-[#111110] text-white">
-      {/* Main editorial grid */}
-      <div className="mx-auto max-w-7xl px-5 py-16 md:px-8 md:py-20">
-        <div className="grid gap-14 md:grid-cols-12 md:gap-10">
-          {/* Brand column */}
-          <div className="md:col-span-5 lg:col-span-4">
-            <Link
-              href="/"
-              className="inline-flex rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF5F1F]"
-              aria-label={`${SITE.name} — início`}
-            >
-              <Image
-                src="/assets/real/logo.png"
-                alt=""
-                width={96}
-                height={76}
-                className="h-auto w-[4.5rem] rounded-lg bg-white/95 p-1.5"
-              />
-            </Link>
-            <p className="mt-6 max-w-sm text-[15px] leading-7 text-white/55">
-              Slides e chinelos de dedo com fotos reais, numeração clara e frete
-              cotado pelo CEP. Pagamento via Pix ou cartão.
-            </p>
-            {COMPANY.email ? (
+    <footer className="grain relative overflow-hidden bg-ink text-white">
+      <div className="container-x relative z-[2] pt-20 md:pt-28">
+        {/* CTA de atendimento */}
+        <div className="grid gap-10 border-b border-white/10 pb-16 md:grid-cols-12 md:pb-20">
+          <div className="md:col-span-7">
+            <p className="eyebrow text-accent">Atendimento humano</p>
+            <h2 className="display-lg mt-5 max-w-3xl">
+              Dúvida de tamanho? <span className="text-white/40">Chama no WhatsApp.</span>
+            </h2>
+          </div>
+          <div className="flex flex-col justify-end gap-6 md:col-span-5 md:items-end">
+            <div className="flex items-center gap-5">
               <a
-                href={`mailto:${COMPANY.email}`}
-                className="mt-5 inline-block text-sm text-white/70 transition hover:text-white"
-              >
-                {COMPANY.email}
-              </a>
-            ) : null}
-            <p className="mt-5 max-w-sm text-xs leading-5 text-white/35">
-              {COMPANY.cnpj
-                ? `${COMPANY.legalName} · CNPJ ${COMPANY.cnpj}`
-                : COMPANY.policiesNote}
-            </p>
-
-            {/* WhatsApp — QR code para atendimento direto */}
-            <div className="mt-7 max-w-sm">
-              <p className="text-sm font-semibold text-white/85">Atendimento no WhatsApp</p>
-              <p className="mt-1 text-xs leading-5 text-white/50">
-                (16) 99175-8901 — dúvida de tamanho, pedido ou troca, chama aqui.
-              </p>
-              <a
-                href="https://wa.me/5516991758901?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20Keeus"
+                href={WHATSAPP.href()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 inline-block overflow-hidden rounded-2xl border border-white/10 bg-white p-2 transition hover:border-[#FF5F1F]/60"
-                aria-label="Abrir WhatsApp da Keeus — (16) 99175-8901"
+                className="shrink-0 rounded-2xl bg-white p-2 transition hover:-rotate-2"
+                aria-label={`Abrir WhatsApp da Keeus — ${WHATSAPP.display}`}
               >
                 <Image
                   src="/assets/real/whatsapp-qr-keeus.png"
                   alt="QR code para o WhatsApp da Keeus"
                   width={132}
                   height={132}
-                  className="h-auto w-28 md:w-32"
+                  className="h-auto w-24"
                 />
               </a>
-            </div>
-          </div>
-
-          {/* Shop */}
-          <nav className="md:col-span-2 md:col-start-7" aria-label="Comprar">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/40">
-              Comprar
-            </h2>
-            <ul className="mt-5 space-y-3.5">
-              {shopLinks.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="text-sm text-white/70 transition hover:text-white"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          {/* Help */}
-          <nav className="md:col-span-2" aria-label="Atendimento">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/40">
-              Ajuda
-            </h2>
-            <ul className="mt-5 space-y-3.5">
-              {helpLinks.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="text-sm text-white/70 transition hover:text-white"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          {/* Legal + trust */}
-          <div className="md:col-span-2">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/40">
-              Legal
-            </h2>
-            <ul className="mt-5 space-y-3.5">
-              {legalLinks.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="text-sm text-white/70 transition hover:text-white"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-10 space-y-2 border-t border-white/[0.08] pt-6">
-              <p className="text-sm font-medium text-white/80">Pix e cartão</p>
-              <p className="text-xs leading-5 text-white/40">
-                Total e frete visíveis antes de pagar. Trocas com regras claras em{" "}
-                <Link href="/trocas" className="text-white/55 underline-offset-2 hover:text-white hover:underline">
-                  trocas e devoluções
-                </Link>
-                .
+              <p className="max-w-[15rem] text-sm leading-6 text-white/60">
+                Tamanho, pedido ou troca — resposta direta pelo número{" "}
+                <span className="font-mono text-white">{WHATSAPP.display}</span>.
               </p>
             </div>
+            <a
+              href={WHATSAPP.href()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-accent"
+            >
+              Abrir conversa
+              <ArrowUpRight size={17} className="btn-arrow" />
+            </a>
+          </div>
+        </div>
+
+        {/* Colunas */}
+        <div className="grid grid-cols-2 gap-x-6 gap-y-12 py-16 md:grid-cols-12">
+          <div className="col-span-2 md:col-span-4">
+            <Image
+              src="/assets/brand/logo-paper.png"
+              alt={SITE.name}
+              width={160}
+              height={125}
+              className="h-auto w-16"
+            />
+            <p className="mt-6 max-w-xs text-[15px] leading-7 text-white/55">
+              Slides e chinelos de dedo com foto real, numeração clara e frete cotado pelo CEP.
+            </p>
+          </div>
+          {columns.map((col) => (
+            <nav key={col.title} className="md:col-span-2" aria-label={col.title}>
+              <h2 className="eyebrow text-white/40">{col.title}</h2>
+              <ul className="mt-5 space-y-3">
+                {col.links.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className="link-u text-[15px] text-white/75 transition-colors hover:text-white"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+          <div className="md:col-span-2">
+            <h2 className="eyebrow text-white/40">Pagamento</h2>
+            <ul className="mt-5 flex flex-wrap gap-2">
+              {["Pix", "Cartão de crédito"].map((m) => (
+                <li
+                  key={m}
+                  className="rounded-md border border-white/15 px-2.5 py-1 font-mono text-[11px] text-white/70"
+                >
+                  {m}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 text-xs leading-5 text-white/45">Processado pelo Mercado Pago.</p>
           </div>
         </div>
       </div>
 
-      {/* Quiet trust rail — no icon clutter */}
-      <div className="border-t border-white/[0.06]">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-6 text-[12px] text-white/40 md:flex-row md:items-center md:justify-between md:px-8">
-          <p className="flex flex-wrap gap-x-5 gap-y-2">
-            <span>Tamanho antes de adicionar</span>
-            <span className="hidden text-white/20 sm:inline" aria-hidden>
-              ·
-            </span>
-            <span>Frete cotado pelo CEP</span>
-            <span className="hidden text-white/20 sm:inline" aria-hidden>
-              ·
-            </span>
-            <span>Pix e cartão no checkout</span>
-          </p>
-          <Link
-            href="/colecao"
-            className="text-[12px] font-semibold text-[#FF5F1F] transition hover:text-[#ff8a55]"
-          >
-            Ir à coleção →
-          </Link>
-        </div>
+      {/* Wordmark gigante */}
+      <div className="relative z-[2] select-none overflow-hidden" aria-hidden>
+        <p className="rise-scale origin-bottom text-center font-display text-[27vw] font-semibold leading-[0.74] tracking-[-0.06em] text-white">
+          keeus<span className="text-accent">.</span>
+        </p>
       </div>
 
-      {/* Bottom bar */}
-      <div className="border-t border-white/[0.06]">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-5 text-[11px] text-white/35 md:flex-row md:items-center md:justify-between md:px-8">
+      <div className="relative z-[2] border-t border-white/10">
+        <div className="container-x flex flex-col gap-3 py-6 font-mono text-[11px] uppercase tracking-[0.08em] text-white/45 md:flex-row md:items-center md:justify-between">
           <p>
-            © {year} {SITE.name}. Todos os direitos reservados.
+            © {year} {SITE.name} —{" "}
+            {COMPANY.cnpj ? `${COMPANY.legalName} · CNPJ ${COMPANY.cnpj}` : "Todos os direitos reservados"}
           </p>
           <p>
             Experiência digital por{" "}
@@ -197,7 +149,7 @@ export default function Footer() {
               href="https://reidasvendas.com.br"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-white/55 transition hover:text-white"
+              className="text-white/80 underline underline-offset-2 transition hover:text-accent"
             >
               Rei das Vendas
             </a>

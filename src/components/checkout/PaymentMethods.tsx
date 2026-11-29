@@ -59,8 +59,8 @@ export default function PaymentMethods({
   ];
 
   return (
-    <div className="mt-8 rounded-2xl bg-[#171512] p-6 text-white">
-      <h2 className="text-lg font-bold">Forma de pagamento</h2>
+    <div className="grain relative mt-8 overflow-hidden rounded-[28px] bg-ink p-6 text-white md:p-8">
+      <h2 className="relative z-[2] font-display text-2xl font-medium">Forma de pagamento</h2>
       <p className="mt-1 text-sm text-white/55">
         Escolha Pix ou cartão. O total acima é o que você paga — sem taxa
         escondida nesta etapa. O pedido só fica como pago após a confirmação do
@@ -84,14 +84,14 @@ export default function PaymentMethods({
               onClick={() => setMethod(m.id)}
               className={`flex items-start gap-3 rounded-2xl border p-4 text-left transition-all duration-200 ${
                 selected
-                  ? "border-[#FF5F1F] bg-[#FF5F1F]/10 shadow-[0_0_0_1px_rgba(255,95,31,0.35)]"
+                  ? "border-accent bg-accent/10 shadow-[0_0_0_1px_rgba(255,95,31,0.35)]"
                   : "border-white/15 bg-white/5 hover:border-white/35"
               }`}
             >
               <span
                 className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
                   selected
-                    ? "bg-[#FF5F1F] text-white"
+                    ? "bg-accent text-ink"
                     : "bg-white/10 text-white/80"
                 }`}
               >
@@ -122,7 +122,7 @@ export default function PaymentMethods({
             type="button"
             disabled={busy}
             onClick={() => onPay(method)}
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#FF5F1F] px-5 py-4 text-sm font-bold text-white transition hover:bg-[#e04e0e] disabled:opacity-60"
+            className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-accent px-5 py-4 text-[15px] font-bold text-ink transition hover:bg-white disabled:opacity-60"
           >
             {busy ? <Loader2 className="animate-spin" size={18} /> : null}
             {method === "pix" ? "Pagar com Pix" : "Pagar com cartão"}
@@ -131,7 +131,7 @@ export default function PaymentMethods({
       ) : (
         <>
           <div className="mt-5 flex gap-2 rounded-xl bg-white/5 p-4 text-sm text-white/70">
-            <AlertTriangle size={18} className="shrink-0 text-[#ff8a55]" />
+            <AlertTriangle size={18} className="shrink-0 text-accent" />
             <p>
               {paymentNote ||
                 "Pagamento online ainda não está ativo neste ambiente. Seu pedido ficou registrado como pendente — finalize pelo atendimento."}
@@ -143,7 +143,7 @@ export default function PaymentMethods({
                 method === "pix" ? "Pix" : "cartão"
               }).`
             )}`}
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#FF5F1F] px-5 py-4 text-sm font-bold text-white hover:bg-[#e04e0e]"
+            className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-accent px-5 py-4 text-[15px] font-bold text-ink hover:bg-white"
           >
             <MessageCircle size={18} /> Finalizar no atendimento
           </Link>
@@ -151,7 +151,7 @@ export default function PaymentMethods({
       )}
 
       <div className="mt-5 flex gap-2 text-xs text-white/50">
-        <CheckCircle2 size={16} className="shrink-0 text-[#ff8a55]" />
+        <CheckCircle2 size={16} className="shrink-0 text-accent" />
         Aceitamos Pix e cartão. O status só muda para pago após confirmação do
         Mercado Pago — nada é marcado como pago nesta página.
       </div>

@@ -1,31 +1,65 @@
 "use client";
 
 import Link from "next/link";
-import { Heart } from "lucide-react";
+import { ArrowRight, Heart } from "lucide-react";
 import ProductCard from "@/components/product/ProductCard";
 import { PRODUCTS } from "@/lib/products";
 import { useWishlistStore } from "@/lib/store/wishlist";
+import { useHydrated } from "@/hooks/useHydrated";
 
 export default function FavoritosPage() {
+  const hydrated = useHydrated();
   const slugs = useWishlistStore((state) => state.slugs);
-  const products = PRODUCTS.filter((product) => slugs.includes(product.slug));
+  const products = hydrated ? PRODUCTS.filter((product) => slugs.includes(product.slug)) : [];
 
   return (
-    <section className="mx-auto min-h-[60vh] max-w-7xl px-4 py-12 md:px-8 md:py-20">
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Sua seleção</p>
-      <h1 className="mt-2 text-3xl font-bold md:text-5xl">Favoritos</h1>
-      <p className="mt-3 text-muted">{products.length ? `${products.length} modelo(s) salvo(s)` : "Você ainda não salvou nenhum modelo."}</p>
+    <section className="container-x min-h-[60vh] pb-24 pt-10 md:pt-14">
+      <nav className="breadcrumb" aria-label="Trilha de navegação">
+        <Link href="/">Início</Link>
+        <span aria-hidden>/</span>
+        <span aria-current="page">Favoritos</span>
+      </nav>
+      <div className="mt-10 flex flex-wrap items-end justify-between gap-6 md:mt-14">
+        <div>
+          <p className="eyebrow text-accent-ink">Sua seleção</p>
+          <h1 className="display-xl mt-4">
+            Favoritos
+            <sup className="ml-3 align-super font-mono text-base font-normal tracking-normal text-stone-400">
+              ({String(products.length).padStart(2, "0")})
+            </sup>
+          </h1>
+        </div>
+        {products.length > 0 && (
+          <Link href="/colecao" className="btn btn-outline">
+            Continuar comprando <ArrowRight size={16} className="btn-arrow" />
+          </Link>
+        )}
+      </div>
 
-      {products.length ? (
-        <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 md:gap-6">
-          {products.map((product) => <ProductCard key={product.slug} product={product} />)}
+      {!hydrated ? (
+        <div className="mt-12 grid grid-cols-2 gap-4 lg:grid-cols-4" aria-hidden>
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="keeus-skeleton aspect-[4/5]" />
+          ))}
+        </div>
+      ) : products.length ? (
+        <div className="mt-12 grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 lg:grid-cols-4">
+          {products.map((product) => (
+            <ProductCard key={product.slug} product={product} />
+          ))}
         </div>
       ) : (
-        <div className="mt-12 flex flex-col items-center rounded-3xl border border-dashed border-border bg-surface px-6 py-16 text-center">
-          <Heart size={36} className="text-accent" />
-          <h2 className="mt-4 text-xl font-bold">Salve os modelos que mais combinam com você</h2>
-          <p className="mt-2 max-w-md text-sm text-muted">Use o botão de coração nos produtos para montar uma lista e comparar depois.</p>
-          <Link href="/colecao" className="btn-primary mt-7 rounded-full">Ver coleção</Link>
+        <div className="mt-12 flex flex-col items-start rounded-[28px] bg-sand px-7 py-16 md:px-12 md:py-20">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-paper">
+            <Heart size={22} className="text-accent" />
+          </span>
+          <h2 className="display-md mt-8 max-w-lg">Salve os pares que mais combinam com você.</h2>
+          <p className="mt-3 max-w-md text-[15px] leading-7 text-stone-600">
+            Toque no coração de qualquer produto para montar sua lista e comparar depois.
+          </p>
+          <Link href="/colecao" className="btn-primary mt-8">
+            Ver coleção <ArrowRight size={16} className="btn-arrow" />
+          </Link>
         </div>
       )}
     </section>

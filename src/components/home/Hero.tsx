@@ -1,200 +1,139 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useRef } from "react";
-import {
-  motion,
-  useScroll,
-  useTransform,
-  useReducedMotion,
-} from "framer-motion";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import { PRODUCTS } from "@/lib/products";
-import LazyVideo from "@/components/ui/LazyVideo";
+import { formatBRL } from "@/lib/format";
+
+const LINES = ["Chinelo que", "encaixa no", "seu pé."];
 
 /**
- * Hero cinematic — full-bleed ken-burns + tipografia editorial.
- * Nike/Apple energy: quiet, alive, purchase-forward. No AI gimmicks.
+ * Hero assinatura — laranja Keeus, tipografia gigante e o par flutuando.
+ * O par responde ao scroll (sobe e gira) e ao mouse (parallax suave).
  */
 export default function Hero() {
-  const heroProduct =
-    PRODUCTS.find((p) => p.slug === "toledo-preto-laranja") ?? PRODUCTS[0];
-  const sectionRef = useRef<HTMLElement>(null);
-  const reduceMotion = useReducedMotion();
+  const hero = PRODUCTS.find((p) => p.slug === "toledo-preto-laranja") ?? PRODUCTS[0];
+  const ref = useRef<HTMLElement>(null);
+  const raf = useRef(0);
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start start", "end start"],
-  });
-
-  const mediaY = useTransform(
-    scrollYProgress,
-    [0, 1],
-    [0, reduceMotion ? 0 : 80]
-  );
-  const mediaScale = useTransform(
-    scrollYProgress,
-    [0, 1],
-    [1, reduceMotion ? 1 : 1.08]
-  );
-  const contentY = useTransform(
-    scrollYProgress,
-    [0, 1],
-    [0, reduceMotion ? 0 : 36]
-  );
-  const contentOpacity = useTransform(
-    scrollYProgress,
-    [0, 0.55],
-    [1, reduceMotion ? 1 : 0.35]
-  );
-  const veilOpacity = useTransform(
-    scrollYProgress,
-    [0, 1],
-    [0.55, reduceMotion ? 0.55 : 0.78]
-  );
-
-  const ease = [0.16, 1, 0.3, 1] as const;
+  // Parallax do mouse via CSS vars (sem re-render, sem lib)
+  function onMove(e: React.PointerEvent<HTMLElement>) {
+    if (e.pointerType !== "mouse") return;
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width - 0.5) * 36;
+    const y = ((e.clientY - r.top) / r.height - 0.5) * 28;
+    cancelAnimationFrame(raf.current);
+    raf.current = requestAnimationFrame(() => {
+      el.style.setProperty("--mx", `${x.toFixed(1)}px`);
+      el.style.setProperty("--my", `${y.toFixed(1)}px`);
+    });
+  }
 
   return (
     <section
-      ref={sectionRef}
-      className="hero-cinematic relative isolate min-h-[min(92vh,920px)] overflow-hidden bg-[#0a0a0a] text-white"
-      aria-label="Keeus — chinelo e slide"
+      ref={ref}
+      onPointerMove={onMove}
+      className="grain relative isolate -mt-[var(--header-h)] flex min-h-[100svh] flex-col overflow-hidden bg-accent text-ink"
+      aria-label="Keeus — slide e chinelo de dedo"
     >
-      {/* Full-bleed media */}
-      <motion.div
+      {/* Wordmark fantasma ao fundo */}
+      <div
         aria-hidden
-        style={{ y: mediaY, scale: mediaScale }}
-        className="absolute inset-0 will-change-transform"
+        className="pointer-events-none absolute inset-x-0 bottom-[-4vw] z-0 select-none text-center font-display text-[34vw] font-semibold leading-none tracking-[-0.06em] text-ink/[0.06]"
       >
-        <div className="absolute inset-0 overflow-hidden">
-          <LazyVideo
-            mp4="/videos/hero-toledo.mp4"
-            webm="/videos/hero-toledo.webm"
-            poster="/videos/posters/hero-toledo.webp"
-            lazy={false}
-            className={`absolute inset-0 h-full w-full object-cover ${
-              reduceMotion ? "" : "hero-media-in"
-            }`}
-          />
-        </div>
-      </motion.div>
-
-      {/* Editorial veils — legibility without killing the film */}
-      <motion.div
-        aria-hidden
-        style={{ opacity: veilOpacity }}
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/25"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-black/40"
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -left-24 bottom-0 h-[420px] w-[420px] rounded-full bg-[#FF5F1F]/18 blur-[120px]"
-      />
-
-      {/* Content */}
-      <div className="relative z-10 mx-auto flex min-h-[min(92vh,920px)] max-w-7xl flex-col justify-end px-4 pb-14 pt-28 md:justify-center md:px-8 md:pb-24 md:pt-32">
-        <motion.div
-          style={{ y: contentY, opacity: contentOpacity }}
-          className="max-w-2xl"
-        >
-          <motion.p
-            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, ease }}
-            className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#ff8a55]"
-          >
-            Slide e chinelo de dedo
-          </motion.p>
-
-          <motion.h1
-            initial={reduceMotion ? false : { opacity: 0, y: 22 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.06, ease }}
-            className="mt-5 font-display text-[clamp(2.6rem,8vw,5.25rem)] font-semibold leading-[0.98] tracking-[-0.035em] text-white"
-          >
-            Chinelo que encaixa
-            <br />
-            no seu pé.
-          </motion.h1>
-
-          <motion.p
-            initial={reduceMotion ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.14, ease }}
-            className="mt-6 max-w-md text-base leading-relaxed text-white/72 md:text-lg"
-          >
-            Foto real de cada modelo, tamanho em centímetros e frete cotado
-            pelo CEP — você vê tudo antes de fechar o pedido.
-          </motion.p>
-
-          <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.22, ease }}
-            className="mt-9 flex flex-wrap items-center gap-3"
-          >
-            <Link
-              href="/colecao"
-              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#FF5F1F] px-8 text-sm font-bold text-white shadow-[0_12px_40px_-12px_rgba(255,95,31,0.65)] transition hover:bg-[#E04E0E] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-            >
-              Comprar agora
-              <span aria-hidden className="translate-y-px">
-                →
-              </span>
-            </Link>
-            <Link
-              href={`/produto/${heroProduct.slug}`}
-              className="inline-flex min-h-12 items-center rounded-full border border-white/35 bg-white/5 px-7 text-sm font-semibold text-white backdrop-blur-sm transition hover:border-white/70 hover:bg-white/10"
-            >
-              Ver {heroProduct.name.replace(/^Keeus\s+/i, "")}
-            </Link>
-          </motion.div>
-
-          <motion.ul
-            initial={reduceMotion ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.32 }}
-            className="mt-12 flex flex-wrap gap-x-8 gap-y-3 border-t border-white/15 pt-6 text-[13px] text-white/60"
-          >
-            <li>
-              <span className="font-semibold text-white">{PRODUCTS.length}</span>{" "}
-              modelos
-            </li>
-            <li>
-              Tamanho por modelo,{" "}
-              <span className="font-semibold text-white">34 ao 45</span>
-            </li>
-            <li>
-              <span className="font-semibold text-white">Pix ou cartão</span> no
-              checkout
-            </li>
-          </motion.ul>
-        </motion.div>
-
-        {/* Quiet product cue — bottom right on desktop */}
-        <motion.div
-          initial={reduceMotion ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.7, delay: 0.4 }}
-          className="pointer-events-none absolute bottom-8 right-4 hidden max-w-[11rem] text-right md:bottom-12 md:right-8 md:block"
-        >
-          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/45">
-            Em destaque
-          </p>
-          <p className="mt-1 text-sm font-medium text-white/85">
-            {heroProduct.name}
-          </p>
-        </motion.div>
+        keeus
       </div>
 
-      {/* Soft bottom mask into next section */}
+      {/* Par flutuante */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-[#0a0a0a]/40 md:h-24"
-      />
+        className="hero-pair-scroll pointer-events-none absolute right-[-12%] top-[40%] z-[1] w-[78vw] max-w-none sm:right-[-14%] sm:top-[26%] sm:w-[70vw] md:right-[-10%] md:top-[30%] md:w-[56vw] lg:right-[-3%] lg:top-[13%] lg:w-[44vw] xl:right-[1%] xl:w-[41vw]"
+      >
+        <div className="hero-mouse">
+        <div className="intro-pair hero-float relative aspect-square">
+          <Image
+            src={hero.image}
+            alt=""
+            fill
+            priority
+            fetchPriority="high"
+            sizes="(max-width: 640px) 78vw, (max-width: 1024px) 60vw, 44vw"
+            className="object-contain drop-shadow-[0_60px_50px_rgba(10,10,10,0.35)]"
+          />
+        </div>
+        </div>
+      </div>
+
+      {/* Conteúdo */}
+      <div
+        className="hero-text-scroll container-x relative z-[2] flex w-full flex-1 flex-col pb-8 pt-[calc(var(--header-h)+2.5rem)] md:pb-10 md:pt-[calc(var(--header-h)+3.5rem)]"
+      >
+        <p className="intro-up eyebrow flex items-center gap-3">
+          <span className="inline-block h-2 w-2 rounded-full bg-ink" />
+          Coleção verão — slide &amp; chinelo de dedo
+        </p>
+
+        <h1 className="mt-6 max-w-[11ch] font-display text-[clamp(3.4rem,8.4vw,9.5rem)] font-semibold leading-[0.86] tracking-[-0.035em] md:mt-10">
+          {LINES.map((line, i) => (
+            <span key={line} className="line-mask">
+              <span className="intro-line block" style={{ animationDelay: `${100 + i * 90}ms` }}>
+                {line}
+              </span>
+            </span>
+          ))}
+        </h1>
+
+        <p
+          style={{ animationDelay: "500ms" }}
+          className="intro-up mt-8 hidden max-w-sm text-[17px] font-medium leading-7 text-ink/80 sm:block"
+        >
+          Foto real de cada modelo, tamanho em centímetros e frete cotado pelo CEP — você vê tudo
+          antes de fechar o pedido.
+        </p>
+
+        <div className="mt-auto pt-10">
+          <div style={{ animationDelay: "650ms" }} className="intro-up flex flex-wrap items-center gap-3">
+            <Link href="/colecao" className="btn-primary !min-h-14 !px-8 !text-[15px]">
+              Comprar a coleção
+              <ArrowRight size={18} className="btn-arrow" />
+            </Link>
+            <Link
+              href={`/produto/${hero.slug}`}
+              className="group inline-flex min-h-14 items-center gap-4 rounded-full border-[1.5px] border-ink/25 bg-paper/20 pl-2 pr-6 backdrop-blur-sm transition hover:border-ink hover:bg-paper/40"
+            >
+              <span className="relative h-10 w-10 overflow-hidden rounded-full bg-paper">
+                <Image src={hero.image} alt="" fill sizes="40px" className="object-contain p-1" />
+              </span>
+              <span className="leading-tight">
+                <span className="block text-sm font-bold">{hero.name.replace(/^Keeus\s+/i, "")}</span>
+                <span className="block font-mono text-[11px] text-ink/70">{formatBRL(hero.price)}</span>
+              </span>
+            </Link>
+          </div>
+
+          <div
+            style={{ animationDelay: "850ms" }}
+            className="intro-up mt-10 grid grid-cols-2 gap-y-4 border-t border-ink/20 pt-5 font-mono text-[11px] uppercase tracking-[0.1em] md:flex md:items-center md:gap-10"
+          >
+            <p>
+              <span className="text-ink/60">Modelos</span>{" "}
+              <span className="font-semibold">{String(PRODUCTS.length).padStart(2, "0")}</span>
+            </p>
+            <p>
+              <span className="text-ink/60">Numeração</span> <span className="font-semibold">34—45</span>
+            </p>
+            <p>
+              <span className="text-ink/60">Pagamento</span> <span className="font-semibold">Pix · Cartão</span>
+            </p>
+            <p className="hidden items-center gap-2 md:ml-auto md:flex">
+              <ArrowDown size={14} className="animate-bounce" aria-hidden /> Role para descobrir
+            </p>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

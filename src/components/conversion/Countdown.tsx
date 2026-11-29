@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useNow } from "@/hooks/useNow";
 
 export type CountdownParts = {
   totalMs: number;
@@ -14,7 +14,6 @@ export type CountdownParts = {
 export function getCountdownParts(endsAt: string | Date, now = Date.now()): CountdownParts {
   const end = typeof endsAt === "string" ? new Date(endsAt).getTime() : endsAt.getTime();
   const totalMs = Math.max(0, end - now);
-  const expired = totalMs <= 0;
   const sec = Math.floor(totalMs / 1000);
   return {
     totalMs,
@@ -22,15 +21,13 @@ export function getCountdownParts(endsAt: string | Date, now = Date.now()): Coun
     hours: Math.floor((sec % 86400) / 3600),
     minutes: Math.floor((sec % 3600) / 60),
     seconds: sec % 60,
-    expired,
+    expired: totalMs <= 0,
   };
 }
 
-function pad(n: number) {
-  return String(n).padStart(2, "0");
-}
+const pad = (n: number) => String(n).padStart(2, "0");
 
-/** Countdown real a partir de ISO deadline. */
+/** Countdown real a partir de ISO deadline. Renderiza placeholder estável no SSR. */
 export default function Countdown({
   endsAt,
   className = "",
@@ -40,60 +37,33 @@ export default function Countdown({
   className?: string;
   compact?: boolean;
 }) {
-  // Estado inicia nulo: o valor real só é calculado no cliente (useEffect).
-  // Se calculássemos no SSR a partir de Date.now(), servidor e cliente chegariam
-  // a segundos diferentes e o React acusaria erro de hidratação (#418).
-  const [parts, setParts] = useState<CountdownParts | null>(null);
+  const now = useNow();
+  const parts = now ? getCountdownParts(endsAt, now) : null;
 
-  useEffect(() => {
-    setParts(getCountdownParts(endsAt));
-    const id = window.setInterval(() => setParts(getCountdownParts(endsAt)), 1000);
-    return () => window.clearInterval(id);
-  }, [endsAt]);
-
-  // Antes de montar: marcadores estáveis, com a mesma estrutura visual
-  if (!parts) {
-    if (compact) {
-      return <span className={`font-mono tabular-nums ${className}`}>--:--:--</span>;
-    }
-    return (
-      <div className={`flex items-center gap-1.5 ${className}`}>
-        {["h", "m", "s"].map((label) => (
-          <div
-            key={label}
-            className="min-w-[2.75rem] rounded-lg bg-black/25 px-2 py-1.5 text-center backdrop-blur-sm"
-          >
-            <div className="font-mono text-base font-bold tabular-nums leading-none md:text-lg">
-              --
-            </div>
-            <div className="mt-1 text-[9px] font-semibold uppercase tracking-wider opacity-70">
-              {label}
-            </div>
-          </div>
-        ))}
-      </div>
-    );
-  }
-
-  if (parts.expired) {
-    return <span className={className}>Oferta encerrada</span>;
-  }
-
-  const cells = [
-    ...(parts.days > 0 ? [["d", parts.days]] as const : []),
-    ["h", parts.hours] as const,
-    ["m", parts.minutes] as const,
-    ["s", parts.seconds] as const,
-  ];
+  if (parts?.expired) return <span className={className}>Oferta encerrada</span>;
 
   if (compact) {
     return (
       <span className={`font-mono tabular-nums ${className}`} aria-live="polite">
-        {parts.days > 0 ? `${parts.days}d ` : ""}
-        {pad(parts.hours)}:{pad(parts.minutes)}:{pad(parts.seconds)}
+        {parts
+          ? `${parts.days > 0 ? `${parts.days}d ` : ""}${pad(parts.hours)}:${pad(parts.minutes)}:${pad(parts.seconds)}`
+          : "--:--:--"}
       </span>
     );
   }
+
+  const cells: Array<[string, number | null]> = parts
+    ? [
+        ...(parts.days > 0 ? ([["d", parts.days]] as Array<[string, number]>) : []),
+        ["h", parts.hours],
+        ["m", parts.minutes],
+        ["s", parts.seconds],
+      ]
+    : [
+        ["h", null],
+        ["m", null],
+        ["s", null],
+      ];
 
   return (
     <div className={`flex items-center gap-1.5 ${className}`} aria-live="polite">
@@ -103,9 +73,9 @@ export default function Countdown({
           className="min-w-[2.75rem] rounded-lg bg-black/25 px-2 py-1.5 text-center backdrop-blur-sm"
         >
           <div className="font-mono text-base font-bold tabular-nums leading-none md:text-lg">
-            {pad(value)}
+            {value === null ? "--" : pad(value)}
           </div>
-          <div className="mt-1 text-[9px] font-semibold uppercase tracking-wider opacity-70">
+          <div className="mt-1 font-mono text-[9px] font-semibold uppercase tracking-wider opacity-70">
             {label}
           </div>
         </div>

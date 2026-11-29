@@ -1,30 +1,34 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Ruler, Camera, RefreshCcw, Truck } from "lucide-react";
+import type { Metadata } from "next";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Hero from "@/components/home/Hero";
+import Manifesto from "@/components/home/Manifesto";
+import CategoryDuo from "@/components/home/CategoryDuo";
 import ProductGrid from "@/components/home/ProductGrid";
+import ScrollStory from "@/components/home/ScrollStory";
+import Anatomy from "@/components/home/Anatomy";
 import FaqSection from "@/components/home/FaqSection";
 import LeadCapture from "@/components/home/LeadCapture";
-import ScrollStory from "@/components/home/ScrollStory";
-import TrustStrip from "@/components/conversion/TrustStrip";
-import Reveal from "@/components/ui/Reveal";
-import { PRODUCTS, getKits } from "@/lib/products";
-import type { Metadata } from "next";
+import Marquee from "@/components/ui/Marquee";
+import { PRODUCTS, getKitContents, getKits } from "@/lib/products";
 import { FAQ_ITEMS, SITE } from "@/lib/constants";
-
+import { discountPct, formatBRL } from "@/lib/format";
 
 export const metadata: Metadata = {
   alternates: { canonical: SITE.url },
-  openGraph: {
-    url: SITE.url,
-  },
+  openGraph: { url: SITE.url },
 };
 
+const STEPS = [
+  ["Escolha modelo e tamanho", "Use o guia em centímetros de cada produto. Na dúvida entre dois números, vá no maior."],
+  ["Calcule o frete e pague", "O CEP mostra SEDEX e PAC com preço e prazo. No checkout: Pix ou cartão via Mercado Pago."],
+  ["Receba e confira", "Algo não serviu? As condições de troca estão escritas, sem letra miúda. A gente resolve."],
+] as const;
+
 export default function Home() {
-  const allProducts = PRODUCTS.filter((p) => p.category !== "kits");
+  const pairs = PRODUCTS.filter((p) => p.category !== "kits");
   const kits = getKits();
-  const slideTile = PRODUCTS.find((p) => p.category === "slides") ?? PRODUCTS[0];
-  const flipTile = PRODUCTS.find((p) => p.category === "flipflops") ?? PRODUCTS[0];
 
   return (
     <>
@@ -42,196 +46,14 @@ export default function Home() {
           }),
         }}
       />
-
-      <Hero />
-
-
-      <section className="bg-[#f6f3ef]">
-        <div className="mx-auto max-w-7xl px-4 py-10 md:px-8">
-          <TrustStrip />
-          <p className="mt-5 text-center text-xs text-stone-500">
-            Ficou com dúvida de tamanho, entrega ou troca?{" "}
-            <a href="/faq" className="font-semibold text-stone-800 underline underline-offset-2">
-              Perguntas frequentes
-            </a>{" "}
-            e{" "}
-            <a href="/contato" className="font-semibold text-stone-800 underline underline-offset-2">
-              contato
-            </a>{" "}
-            respondem antes de você fechar o pedido.
-          </p>
-        </div>
-      </section>
-
-      <ScrollStory />
-
-      <ProductGrid
-        title="A coleção"
-        subtitle={`${allProducts.length} modelos de slide e chinelo de dedo — numeração conforme o modelo`}
-        products={allProducts}
-        viewAllHref="/colecao"
-      />
-
-      {kits.length > 0 && (
-        <section className="border-t border-stone-100 bg-[#f6f3ef]">
-          <Reveal>
-            <div className="mx-auto max-w-7xl px-4 py-16 md:px-8">
-              <div className="flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#e04e0e]">
-                    Kits
-                  </p>
-                  <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-stone-900 md:text-3xl">
-                    Dois pares, um preço de kit
-                  </h2>
-                  <p className="mt-2 max-w-lg text-sm text-stone-600">
-                    Viagem ou presente — modelos reais do catálogo.
-                  </p>
-                </div>
-                <Link
-                  href="/colecao?categoria=kits"
-                  className="text-sm font-semibold text-stone-900 underline-offset-4 hover:text-[#e04e0e] hover:underline"
-                >
-                  Ver kits →
-                </Link>
-              </div>
-              <div className="mt-8 grid gap-4 sm:grid-cols-2">
-                {kits.map((kit) => (
-                  <Link
-                    key={kit.slug}
-                    href={`/produto/${kit.slug}`}
-                    className="group flex gap-5 border border-stone-200 bg-white p-5 transition hover:border-stone-300"
-                  >
-                    <div className="relative h-24 w-24 shrink-0 overflow-hidden bg-[#f5f2ee]">
-                      <Image
-                        src={kit.image}
-                        alt=""
-                        fill
-                        sizes="96px"
-                        className="object-contain p-2 transition duration-500 group-hover:scale-105"
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#ff5f1f]">
-                        Kit
-                      </p>
-                      <h3 className="mt-1 font-display text-xl font-semibold text-stone-900 group-hover:text-[#e04e0e]">
-                        {kit.name}
-                      </h3>
-                      <p className="mt-1 line-clamp-2 text-sm text-stone-600">{kit.description}</p>
-                      <p className="mt-3 text-lg font-semibold text-stone-900">
-                        R$ {kit.price.toFixed(2).replace(".", ",")}
-                        {kit.originalPrice ? (
-                          <span className="ml-2 text-sm font-medium text-stone-400 line-through">
-                            R$ {kit.originalPrice.toFixed(2).replace(".", ",")}
-                          </span>
-                        ) : null}
-                      </p>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </Reveal>
-        </section>
-      )}
-
-      <section className="border-t border-stone-100 bg-white">
-        <Reveal>
-          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-4 px-4 py-14 sm:grid-cols-2 md:px-8">
-            <Link
-              href="/colecao?categoria=slides"
-              className="group relative flex min-h-44 items-end overflow-hidden bg-stone-900 p-6"
-            >
-              <Image src={slideTile.image} alt="" fill className="object-contain p-6 opacity-40 transition duration-500 group-hover:scale-105 group-hover:opacity-55" sizes="(max-width:640px) 100vw, 50vw" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-              <div className="relative">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/60">
-                  Slide
-                </p>
-                <h2 className="mt-1 text-2xl font-semibold text-white">
-                  Faixa larga, pé firme
-                </h2>
-                <p className="mt-1 text-sm text-white/70">Do dia a dia ao pós-banho.</p>
-              </div>
-              <span
-                className="absolute bottom-6 right-6 text-white/50 transition group-hover:text-white"
-                aria-hidden
-              >
-                →
-              </span>
-            </Link>
-            <Link
-              href="/colecao?categoria=flipflops"
-              className="group relative flex min-h-44 items-end overflow-hidden bg-[var(--accent)] p-6"
-            >
-              <Image src={flipTile.image} alt="" fill className="object-contain p-6 opacity-35 transition duration-500 group-hover:scale-105 group-hover:opacity-50" sizes="(max-width:640px) 100vw, 50vw" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-              <div className="relative">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/80">
-                  Chinelo de dedo
-                </p>
-                <h2 className="mt-1 text-2xl font-semibold text-white">
-                  O clássico do verão
-                </h2>
-                <p className="mt-1 text-sm text-white/90">Leve, seca rápido, vai pra tudo.</p>
-              </div>
-              <span
-                className="absolute bottom-6 right-6 text-white/70 transition group-hover:text-white"
-                aria-hidden
-              >
-                →
-              </span>
-            </Link>
-          </div>
-        </Reveal>
-      </section>
-
-      <section className="mx-auto max-w-4xl px-4 py-14 md:px-8">
-        <h2 className="font-display text-center text-2xl font-semibold tracking-tight text-stone-900 md:text-3xl">
-          Como comprar
-        </h2>
-        <Reveal>
-          <div className="mt-10 grid gap-8 sm:grid-cols-3">
-            {[
-              [
-                "1",
-                "Escolha modelo e tamanho",
-                "Use o guia em centímetros. Na dúvida entre dois números, vá no maior.",
-              ],
-              [
-                "2",
-                "Calcule o frete e pague",
-                "CEP mostra SEDEX/PAC com prazo. No checkout: Pix ou cartão — sem boleto.",
-              ],
-              [
-                "3",
-                "Receba e confira",
-                "Chegou e algo não serviu? Veja as condições de troca e a gente resolve.",
-              ],
-            ].map(([num, title, text]) => (
-              <div key={num} className="text-center sm:text-left">
-                <span className="font-display text-3xl font-semibold text-[#ff5f1f]">{num}</span>
-                <h3 className="mt-2 text-sm font-bold text-stone-900">{title}</h3>
-                <p className="mt-1.5 text-[13px] leading-6 text-stone-500">{text}</p>
-              </div>
-            ))}
-          </div>
-        </Reveal>
-      </section>
-
-      <LeadCapture />
-
-      <FaqSection />
-
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({
             "@context": "https://schema.org",
             "@type": "ItemList",
-            name: "Chinelos Keeus — Destaques",
-            itemListElement: allProducts.slice(0, 6).map((p, i) => ({
+            name: "Chinelos Keeus — Coleção",
+            itemListElement: pairs.map((p, i) => ({
               "@type": "ListItem",
               position: i + 1,
               url: `${SITE.url}/produto/${p.slug}`,
@@ -240,6 +62,136 @@ export default function Home() {
           }),
         }}
       />
+
+      <Hero />
+
+      <div className="bg-ink py-5 text-white md:py-6">
+        <Marquee
+          items={["Slide", "Chinelo de dedo", "Foto real", "34 — 45", "Pix ou cartão", "Frete pelo CEP"]}
+          itemClassName="font-display text-3xl font-medium uppercase tracking-[-0.01em] md:text-5xl"
+          separator="✦"
+        />
+      </div>
+
+      <Manifesto />
+
+      <CategoryDuo />
+
+      <ProductGrid
+        eyebrow="Coleção verão"
+        title="Todos os pares"
+        subtitle="Slides e chinelos de dedo com foto real de cada modelo. Passe o mouse para adicionar direto pelo tamanho."
+        products={pairs}
+        viewAllHref="/colecao"
+      />
+
+      <ScrollStory />
+
+      <Anatomy />
+
+      {/* Kits */}
+      {kits.length > 0 && (
+        <section className="container-x section-y">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <p className="eyebrow text-stone-500">(04) — Kits</p>
+              <h2 className="display-xl mt-4 max-w-[12ch]">Dois pares, preço de kit.</h2>
+            </div>
+            <Link href="/colecao?categoria=kits" className="btn btn-outline">
+              Ver kits <ArrowRight size={16} className="btn-arrow" />
+            </Link>
+          </div>
+          <div className="mt-14 grid gap-4 md:grid-cols-2">
+            {kits.map((kit, i) => {
+              const items = getKitContents(kit);
+              const off = discountPct(kit.price, kit.originalPrice);
+              return (
+                <Link
+                  key={kit.slug}
+                  href={`/produto/${kit.slug}`}
+                  className={`group reveal relative flex min-h-[34rem] flex-col justify-between overflow-hidden rounded-[28px] p-7 md:p-10 ${
+                    i === 0 ? "bg-sand" : "bg-accent-light"
+                  }`}
+                  data-d={i || undefined}
+                >
+                  <div className="relative z-[2] flex items-start justify-between gap-4">
+                    <div>
+                      <p className="eyebrow text-accent-ink">Kit · 2 pares</p>
+                      <h3 className="display-md mt-3">{kit.name.replace(/^Kit\s+/i, "Kit ").replace(/\s+Keeus$/i, "")}</h3>
+                    </div>
+                    {off && <span className="badge badge-accent">−{off}%</span>}
+                  </div>
+
+                  <div className="pointer-events-none relative z-[1] mx-auto my-6 flex h-56 w-full max-w-md items-center justify-center md:h-72">
+                    {items.map((it, j) => (
+                      <div
+                        key={it.slug}
+                        className={`absolute aspect-square w-[58%] transition-transform duration-[1.1s] ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                          j === 0
+                            ? "left-0 -rotate-12 group-hover:-translate-x-3 group-hover:-rotate-[18deg]"
+                            : "right-0 rotate-12 group-hover:translate-x-3 group-hover:rotate-[18deg]"
+                        }`}
+                      >
+                        <Image
+                          src={it.image}
+                          alt=""
+                          fill
+                          sizes="(max-width: 768px) 50vw, 22vw"
+                          className="object-contain drop-shadow-[0_30px_30px_rgba(10,10,10,0.25)]"
+                        />
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="relative z-[2] flex items-end justify-between gap-6">
+                    <div>
+                      <p className="max-w-sm text-[15px] leading-6 text-stone-600">
+                        {items.map((it) => it.name.replace(/^Keeus\s+/i, "")).join(" + ")}
+                      </p>
+                      <p className="mt-3 font-mono text-lg font-medium">
+                        {formatBRL(kit.price)}
+                        {kit.originalPrice && (
+                          <span className="ml-3 text-sm text-stone-500 line-through">{formatBRL(kit.originalPrice)}</span>
+                        )}
+                      </p>
+                    </div>
+                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-ink text-white transition-transform duration-500 group-hover:rotate-45" aria-hidden>
+                      <ArrowUpRight size={22} />
+                    </span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Como comprar */}
+      <section className="border-y border-line bg-sand/50">
+        <div className="container-x section-y">
+          <div className="grid gap-12 md:grid-cols-12">
+            <div className="md:col-span-4">
+              <p className="eyebrow text-stone-500">Como comprar</p>
+              <h2 className="display-lg mt-4">Três passos. Sem surpresa no fim.</h2>
+            </div>
+            <ol className="grid gap-10 md:col-span-8 md:grid-cols-3 md:gap-6">
+              {STEPS.map(([title, text], i) => (
+                <li key={title} className="reveal border-t border-ink pt-6" data-d={i || undefined}>
+                  <span className="font-display text-7xl font-medium leading-none tracking-[-0.04em] text-accent md:text-8xl">
+                    {i + 1}
+                  </span>
+                  <h3 className="mt-6 font-display text-xl font-medium">{title}</h3>
+                  <p className="mt-2 text-[15px] leading-7 text-stone-600">{text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <FaqSection limit={6} />
+
+      <LeadCapture />
     </>
   );
 }

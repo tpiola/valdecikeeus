@@ -23,7 +23,7 @@ function safeEqualHex(a: string, b: string): boolean {
  * - No ?token= / ?admin= query auth (URL tokens leak via logs/Referer).
  * - HTTP Basic issues an opaque HttpOnly session cookie (hash, not the secret).
  */
-export function middleware(req: NextRequest) {
+export function proxy(req: NextRequest) {
   if (!req.nextUrl.pathname.startsWith("/admin")) {
     return NextResponse.next();
   }

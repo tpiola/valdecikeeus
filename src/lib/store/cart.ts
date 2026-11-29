@@ -68,6 +68,6 @@ export const useCartStore = create<CartState>()(
         ),
       count: () => get().items.reduce((acc, i) => acc + i.quantity, 0),
     }),
-    { name: "keeus-cart" }
+    { name: "keeus-cart", partialize: (state) => ({ items: state.items }) }
   )
 );

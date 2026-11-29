@@ -22,19 +22,19 @@ export default function SizeFinder({ sizes }: { sizes: number[] }) {
   };
 
   return (
-    <div className="border-t border-border pt-4">
+    <div>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="text-xs font-semibold text-stone-700 underline underline-offset-4 hover:text-accent"
+        className="link-u link-u-on text-[13px] font-semibold text-ink"
         aria-expanded={open}
       >
-        {open ? "Fechar guia de tamanho" : "Não sabe o número? Medir o pé"}
+        {open ? "Fechar guia de tamanho" : "Não sabe o número? Meça o pé em cm"}
       </button>
 
       {open && (
-        <div className="mt-3">
-          <p className="mb-3 text-xs leading-5 text-muted">
+        <div className="mt-4 rounded-2xl bg-sand p-4">
+          <p className="mb-3 text-xs leading-5 text-stone-600">
             Meça do calcanhar à ponta do dedão, com o pé no chão. Informe em centímetros.
           </p>
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -44,12 +44,12 @@ export default function SizeFinder({ sizes }: { sizes: number[] }) {
               placeholder="Ex.: 25,5"
               inputMode="decimal"
               aria-label="Comprimento do pé em centímetros"
-              className="min-h-11 flex-1 rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:border-accent"
+              className="field !min-h-11 flex-1 !rounded-full font-mono"
             />
             <button
               type="button"
               onClick={calculate}
-              className="min-h-11 rounded-md bg-stone-900 px-5 py-2 text-xs font-bold uppercase tracking-wide text-white hover:bg-stone-800"
+              className="btn-primary !min-h-11 !text-[13px]"
             >
               Ver tamanho
             </button>
@@ -57,7 +57,7 @@ export default function SizeFinder({ sizes }: { sizes: number[] }) {
           {recommended && (
             <p className="mt-3 text-sm text-stone-700">
               Para este modelo, sugerimos o{" "}
-              <span className="font-bold text-accent">{recommended}</span>. Entre dois números,
+              <span className="rounded-full bg-ink px-2 py-0.5 font-mono font-bold text-white">{recommended}</span>. Entre dois números,
               prefira o maior.
             </p>
           )}

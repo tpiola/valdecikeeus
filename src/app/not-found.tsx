@@ -1,28 +1,27 @@
 import Link from "next/link";
+import Image from "next/image";
+import { ArrowRight } from "lucide-react";
+import { PRODUCTS } from "@/lib/products";
 
 export default function NotFound() {
+  const p = PRODUCTS.find((x) => x.slug === "malibu-mel-cafe") ?? PRODUCTS[0];
   return (
-    <section className="mx-auto flex min-h-[60vh] max-w-lg flex-col items-center justify-center px-6 py-20 text-center">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#FF5F1F]">404</p>
-      <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-stone-900">
-        Página não encontrada
-      </h1>
-      <p className="mt-3 text-sm text-stone-500">
-        O link pode ter expirado ou o endereço está incorreto.
+    <section className="container-x relative isolate flex w-full min-h-[78svh] flex-col justify-center overflow-hidden py-20">
+      <p className="eyebrow text-accent-ink">Erro 404</p>
+      <h1 className="display-xxl mt-5 max-w-[12ch]">Esse par sumiu da sapateira.</h1>
+      <p className="mt-6 max-w-md text-[17px] leading-7 text-stone-600">
+        O link pode ter expirado ou o endereço está incorreto. A coleção continua inteirinha.
       </p>
-      <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <Link
-          href="/colecao"
-          className="inline-flex min-h-11 items-center rounded-full bg-[#FF5F1F] px-6 text-sm font-bold text-white hover:bg-[#E04E0E]"
-        >
-          Ver coleção
+      <div className="mt-10 flex flex-wrap gap-3">
+        <Link href="/colecao" className="btn-primary">
+          Ver coleção <ArrowRight size={16} className="btn-arrow" />
         </Link>
-        <Link
-          href="/"
-          className="inline-flex min-h-11 items-center rounded-full border border-stone-300 px-6 text-sm font-semibold text-stone-900 hover:border-stone-500"
-        >
-          Ir para a home
+        <Link href="/" className="btn btn-outline">
+          Ir para o início
         </Link>
+      </div>
+      <div aria-hidden className="pointer-events-none absolute -right-[8%] bottom-[-14%] -z-10 hidden aspect-square w-[34vw] rotate-[28deg] md:block">
+        <Image src={p.image} alt="" fill sizes="44vw" className="object-contain" />
       </div>
     </section>
   );

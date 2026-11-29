@@ -32,7 +32,7 @@ function StatusIcon({ status }: { status: string }) {
   if (status === "cancelled" || status === "refunded") {
     return <XCircle className="text-red-600" size={28} />;
   }
-  return <Clock className="text-accent" size={28} />;
+  return <Clock className="text-accent-ink" size={28} />;
 }
 
 function statusLabel(status: string) {
@@ -89,9 +89,9 @@ function PedidoInner() {
   if (!token) {
     return (
       <section className="mx-auto max-w-2xl px-4 py-20 text-center">
-        <h1 className="text-2xl font-bold">Pedido</h1>
+        <h1 className="display-md">Pedido</h1>
         <p className="mt-3 text-muted">Link incompleto — falta o token de acesso.</p>
-        <Link href="/colecao" className="btn-primary mt-8 inline-flex rounded-full">
+        <Link href="/colecao" className="btn-primary mt-8">
           Voltar à coleção
         </Link>
       </section>
@@ -101,7 +101,7 @@ function PedidoInner() {
   if (loading) {
     return (
       <section className="mx-auto flex min-h-[50vh] max-w-2xl items-center justify-center px-4">
-        <Loader2 className="animate-spin text-accent" size={28} />
+        <Loader2 className="animate-spin text-accent-ink" size={28} />
       </section>
     );
   }
@@ -109,9 +109,9 @@ function PedidoInner() {
   if (error || !order) {
     return (
       <section className="mx-auto max-w-2xl px-4 py-20 text-center">
-        <h1 className="text-2xl font-bold">Pedido</h1>
+        <h1 className="display-md">Pedido</h1>
         <p className="mt-3 text-muted">{error || "Não encontrado"}</p>
-        <Link href="/colecao" className="btn-primary mt-8 inline-flex rounded-full">
+        <Link href="/colecao" className="btn-primary mt-8">
           Voltar à coleção
         </Link>
       </section>
@@ -119,12 +119,12 @@ function PedidoInner() {
   }
 
   return (
-    <section className="mx-auto max-w-2xl px-4 py-12 md:px-8 md:py-20">
+    <section className="container-x max-w-3xl pb-24 pt-10 md:pt-16">
       <div className="flex items-start gap-3">
         <StatusIcon status={order.status} />
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Pedido</p>
-          <h1 className="mt-1 text-3xl font-bold">{statusLabel(order.status)}</h1>
+          <p className="eyebrow text-accent-ink">Pedido</p>
+          <h1 className="display-lg mt-2">{statusLabel(order.status)}</h1>
           <p className="mt-2 font-mono text-xs text-muted">{order.id}</p>
         </div>
       </div>
@@ -143,7 +143,7 @@ function PedidoInner() {
         </p>
       )}
 
-      <ul className="mt-8 divide-y divide-border rounded-2xl border border-border bg-white">
+      <ul className="mt-8 divide-y divide-line rounded-[24px] border border-line bg-white">
         {order.items.map((item, idx) => (
           <li key={`${item.name}-${item.size}-${idx}`} className="flex justify-between gap-4 p-4 text-sm">
             <div>
@@ -174,7 +174,7 @@ function PedidoInner() {
         {order.shipping?.days != null && (
           <p className="text-xs text-muted">Prazo estimado: {order.shipping.days} dias úteis</p>
         )}
-        <div className="flex justify-between border-t border-border pt-3 text-base font-bold">
+        <div className="flex justify-between border-t border-line pt-3 text-base font-bold">
           <span>Total</span>
           <span>R$ {Number(order.total).toFixed(2).replace(".", ",")}</span>
         </div>
@@ -189,7 +189,7 @@ function PedidoInner() {
           href={`/contato?assunto=pedido&mensagem=${encodeURIComponent(
             `Olá! Quero ajuda com o pedido ${order.id}.`
           )}`}
-          className="btn-primary mt-8 inline-flex rounded-full"
+          className="btn-primary mt-8"
         >
           Falar com atendimento
         </Link>
@@ -203,7 +203,7 @@ export default function PedidoPage() {
     <Suspense
       fallback={
         <section className="mx-auto flex min-h-[50vh] items-center justify-center">
-          <Loader2 className="animate-spin text-accent" size={28} />
+          <Loader2 className="animate-spin text-accent-ink" size={28} />
         </section>
       }
     >

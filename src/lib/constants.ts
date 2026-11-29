@@ -38,13 +38,23 @@ export const CHECKOUT_TRUST = [
 ] as const;
 
 export const NAV_LINKS = [
-  { label: "Chinelos", href: "/colecao" },
+  { label: "Coleção", href: "/colecao" },
+  { label: "Slides", href: "/colecao?categoria=slides" },
+  { label: "Chinelo de dedo", href: "/colecao?categoria=flipflops" },
   { label: "Kits", href: "/colecao?categoria=kits" },
-  { label: "Lançamentos", href: "/colecao?filtro=novos" },
-  { label: "Trocas", href: "/trocas" },
   { label: "Sobre", href: "/sobre" },
-  { label: "Contato", href: "/contato" },
+  { label: "Ajuda", href: "/faq" },
 ];
+
+/** Atendimento — WhatsApp é o canal principal. */
+export const WHATSAPP = {
+  number: "5516991758901",
+  display: "(16) 99175-8901",
+  message: "Olá! Vim pelo site da Keeus e quero tirar uma dúvida.",
+  href(message?: string) {
+    return `https://wa.me/${this.number}?text=${encodeURIComponent(message ?? this.message)}`;
+  },
+} as const;
 
 export const FAQ_ITEMS = [
   {
