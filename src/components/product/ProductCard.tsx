@@ -2,13 +2,35 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Heart, Plus } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { useWishlistStore } from "@/lib/store/wishlist";
 import { useCartStore } from "@/lib/store/cart";
 import { useHydrated } from "@/hooks/useHydrated";
 import { categoryLabel, discountPct, formatBRL } from "@/lib/format";
+
+type StockMap = Record<number, number>;
+const stockCache = new Map<string, Promise<StockMap | null>>();
+
+/** Estoque por tamanho (mesma fonte do PDP). Cacheado por slug durante a sessão. */
+function loadStock(slug: string): Promise<StockMap | null> {
+  let p = stockCache.get(slug);
+  if (!p) {
+    p = fetch(`/api/stock/${encodeURIComponent(slug)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { variants?: { size: number; available: number }[] } | null) => {
+        if (!data?.variants?.length) return null;
+        return Object.fromEntries(data.variants.map((v) => [v.size, v.available]));
+      })
+      .catch(() => {
+        stockCache.delete(slug);
+        return null;
+      });
+    stockCache.set(slug, p);
+  }
+  return p;
+}
 
 export default function ProductCard({
   product,
@@ -27,6 +49,22 @@ export default function ProductCard({
   // Painel de compra rápida só monta quando o usuário mostra intenção (hover/foco) — DOM inicial mais leve
   const [armed, setArmed] = useState(false);
   const arm = () => setArmed(true);
+  // undefined = carregando · null = sem dados por tamanho (usa estoque agregado)
+  const [sizeStock, setSizeStock] = useState<StockMap | null | undefined>(undefined);
+
+  useEffect(() => {
+    if (!armed || product.category === "kits") return;
+    let alive = true;
+    loadStock(product.slug).then((m) => {
+      if (alive) setSizeStock(m);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [armed, product.slug, product.category]);
+
+  const sizeAvailable = (size: number) =>
+    sizeStock && Object.prototype.hasOwnProperty.call(sizeStock, size) ? (sizeStock[size] ?? 0) > 0 : product.stock > 0;
   const isFav = hydrated && isFavRaw;
 
   const discount = discountPct(product.price, product.originalPrice);
@@ -42,6 +80,7 @@ export default function ProductCard({
         : null;
 
   function quickAdd(size: number) {
+    if (sizeStock === undefined || !sizeAvailable(size)) return;
     addItem(product, size);
     setAddedSize(size);
     window.setTimeout(() => setAddedSize(null), 1800);
@@ -113,21 +152,34 @@ export default function ProductCard({
               <span>Tam.</span>
             </p>
             <div className="mt-2 flex flex-wrap gap-1">
-              {product.sizes.map((size) => (
-                <button
-                  key={size}
-                  type="button"
-                  onClick={() => quickAdd(size)}
-                  aria-label={`Adicionar ${product.name} tamanho ${size} à sacola`}
-                  className={`flex h-8 min-w-8 items-center justify-center rounded-full border px-1.5 font-mono text-[11px] font-medium transition ${
-                    addedSize === size
-                      ? "border-ink bg-ink text-white"
-                      : "border-line bg-white hover:border-ink hover:bg-ink hover:text-white"
-                  }`}
-                >
-                  {addedSize === size ? <Check size={12} /> : size}
-                </button>
-              ))}
+              {product.sizes.map((size) => {
+                const loading = sizeStock === undefined;
+                const soldOut = !loading && !sizeAvailable(size);
+                return (
+                  <button
+                    key={size}
+                    type="button"
+                    disabled={loading || soldOut}
+                    onClick={() => quickAdd(size)}
+                    aria-label={
+                      soldOut
+                        ? `${product.name} tamanho ${size} — esgotado`
+                        : `Adicionar ${product.name} tamanho ${size} à sacola`
+                    }
+                    className={`flex h-8 min-w-8 items-center justify-center rounded-full border px-1.5 font-mono text-[11px] font-medium transition ${
+                      addedSize === size
+                        ? "border-ink bg-ink text-white"
+                        : soldOut
+                          ? "cursor-not-allowed border-line bg-sand/60 text-stone-400 line-through"
+                          : loading
+                            ? "cursor-wait border-line bg-white opacity-50"
+                            : "border-line bg-white hover:border-ink hover:bg-ink hover:text-white"
+                    }`}
+                  >
+                    {addedSize === size ? <Check size={12} /> : size}
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
