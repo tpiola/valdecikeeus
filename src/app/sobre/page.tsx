@@ -87,7 +87,7 @@ export default function SobrePage() {
           <ol className="grid gap-px overflow-hidden rounded-[28px] border border-line bg-line sm:grid-cols-2 md:col-span-8">
             {PRINCIPLES.map(([title, copy], i) => (
               <li key={title} className="reveal bg-paper p-7 md:p-9" data-d={i % 2 || undefined}>
-                <span className="font-mono text-xs text-accent-ink">0{i + 1}</span>
+                <span className="block h-2 w-2 rounded-full bg-accent" aria-hidden />
                 <h3 className="mt-8 font-display text-2xl font-medium">{title}</h3>
                 <p className="mt-3 text-[15px] leading-7 text-stone-600">{copy}</p>
               </li>

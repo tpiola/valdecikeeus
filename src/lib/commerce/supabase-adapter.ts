@@ -80,6 +80,17 @@ async function sbFetch<T>(
   return (await res.json()) as T;
 }
 
+/** Chama uma função SQL (RPC). Retorna undefined se a função não existir (migração 003 não aplicada). */
+async function sbRpc<T>(fn: string, args: Record<string, unknown>): Promise<T | undefined> {
+  try {
+    return await sbFetch<T>(`rpc/${fn}`, { method: "POST", body: JSON.stringify(args) });
+  } catch (err) {
+    const msg = (err as Error).message || "";
+    if (/PGRST202|404|Could not find the function/i.test(msg)) return undefined;
+    throw err;
+  }
+}
+
 function mapVariant(row: DbVariant): ProductVariantStock {
   return {
     productId: row.product_id,
@@ -143,6 +154,10 @@ export class SupabaseProductRepository implements ProductRepository {
   }
 
   async reserve(slug: string, size: number, qty: number): Promise<void> {
+    const ok = await sbRpc<boolean>("keeus_reserve_stock", { p_slug: slug, p_size: size, p_qty: qty });
+    if (ok === true) return;
+    if (ok === false) throw new Error(`Estoque insuficiente para ${slug} tamanho ${size}`);
+    // Fallback (sem migração 003): leitura + escrita
     const variant = await this.getVariant(slug, size);
     if (!variant || available(variant) < qty) {
       throw new Error(`Estoque insuficiente para ${slug} tamanho ${size}`);
@@ -158,6 +173,8 @@ export class SupabaseProductRepository implements ProductRepository {
   }
 
   async releaseReservation(slug: string, size: number, qty: number): Promise<void> {
+    const done = await sbRpc<null>("keeus_release_stock", { p_slug: slug, p_size: size, p_qty: qty });
+    if (done !== undefined) return;
     const variant = await this.getVariant(slug, size);
     if (!variant) return;
     await sbFetch(
@@ -171,6 +188,8 @@ export class SupabaseProductRepository implements ProductRepository {
   }
 
   async confirmSale(slug: string, size: number, qty: number): Promise<void> {
+    const done = await sbRpc<null>("keeus_confirm_sale", { p_slug: slug, p_size: size, p_qty: qty });
+    if (done !== undefined) return;
     const variant = await this.getVariant(slug, size);
     if (!variant) throw new Error(`Variante não encontrada: ${slug} / ${size}`);
     await sbFetch(
@@ -226,8 +245,17 @@ export class SupabaseOrderRepository implements OrderRepository {
       });
     }
 
-    for (const item of orderItems) {
-      await this.products.reserve(item.slug, item.size, item.qty);
+    const reserved: OrderItem[] = [];
+    try {
+      for (const item of orderItems) {
+        await this.products.reserve(item.slug, item.size, item.qty);
+        reserved.push(item);
+      }
+    } catch (err) {
+      for (const item of reserved) {
+        await this.products.releaseReservation(item.slug, item.size, item.qty).catch(() => {});
+      }
+      throw err;
     }
 
     const subtotal = Number(orderItems.reduce((s, i) => s + i.lineTotal, 0).toFixed(2));
@@ -318,14 +346,29 @@ export class SupabaseOrderRepository implements OrderRepository {
     const prev = await this.getById(id);
     if (!prev) return null;
 
-    if (status === "paid" && prev.status !== "paid") {
+    // Transição atômica pending_payment → paid/cancelled: só uma chamada mexe no estoque,
+    // mesmo com webhooks duplicados ou concorrentes.
+    const stockTransition =
+      (status === "paid" || status === "cancelled") && prev.status === "pending_payment";
+    let won = stockTransition;
+    if (stockTransition) {
+      const claimed = await sbRpc<boolean>("keeus_transition_order", {
+        p_id: id,
+        p_from: "pending_payment",
+        p_to: status,
+      });
+      if (claimed === false) won = false;
+    }
+
+    const lateApproval = status === "paid" && prev.status !== "paid" && prev.status !== "pending_payment";
+    if ((won && status === "paid") || lateApproval) {
       for (const item of prev.items) {
         await this.products.confirmSale(item.slug, item.size, item.qty);
       }
       extra = { ...extra, paidAt: extra?.paidAt ?? new Date().toISOString() };
     }
 
-    if (status === "cancelled" && prev.status === "pending_payment") {
+    if (won && status === "cancelled") {
       for (const item of prev.items) {
         await this.products.releaseReservation(item.slug, item.size, item.qty);
       }

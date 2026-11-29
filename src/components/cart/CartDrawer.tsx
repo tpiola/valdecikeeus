@@ -9,7 +9,7 @@ import { PRODUCTS } from "@/lib/products";
 import { categoryLabel, formatBRL } from "@/lib/format";
 
 export default function CartDrawer() {
-  const { items, isOpen, close, removeItem, updateQuantity, total, count } = useCartStore();
+  const { items, isOpen, close, removeItem, updateQuantity, total } = useCartStore();
   const titleRef = useRef<HTMLHeadingElement>(null);
   const panelRef = useRef<HTMLElement>(null);
 
@@ -72,10 +72,7 @@ export default function CartDrawer() {
                 tabIndex={-1}
                 className="font-display text-3xl font-medium tracking-tight outline-none"
               >
-                Sacola{" "}
-                <sup className="font-mono text-sm font-normal text-stone-400">
-                  ({String(count()).padStart(2, "0")})
-                </sup>
+                Sacola
               </h2>
               <button
                 onClick={close}

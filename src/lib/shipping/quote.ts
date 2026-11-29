@@ -1,7 +1,26 @@
 /**
  * Server-side frete quote — single source of truth for /api/frete and POST /api/orders.
  * Never trust client-provided shipping.price.
+ *
+ * Fonte: API dos Correios (quando CORREIOS_* está configurado) → tabela estimada (fallback).
  */
+import { cotarCorreios, getCorreiosConfig, type CorreiosCotacao } from "./correios";
+
+/** Pedido mínimo para SEDEX grátis (override: FRETE_GRATIS_ACIMA; 0 desativa). */
+export function freeShippingThreshold(env: NodeJS.ProcessEnv = process.env): number {
+  const raw = env.FRETE_GRATIS_ACIMA;
+  if (raw === undefined || raw === "") return 299.9;
+  const n = Number(raw.replace(",", "."));
+  return Number.isFinite(n) ? n : 299.9;
+}
+
+/** Dias de separação somados ao prazo dos Correios. */
+export function handlingDays(env: NodeJS.ProcessEnv = process.env): number {
+  const n = Number(env.FRETE_DIAS_MANUSEIO);
+  return Number.isFinite(n) && n >= 0 ? Math.round(n) : 1;
+}
+
+const brl = (n: number) => n.toFixed(2).replace(".", ",");
 
 const CORREIOS_TABLE = {
   capital: { sedex: { price: 22.9, days: 2 }, pac: { price: 14.5, days: 5 } },
@@ -30,7 +49,7 @@ export type FreteQuoteResult = {
   estado: string;
   opcoes: FreteOpcaoServer[];
   observacao: string;
-  fonte: string;
+  fonte: "correios_api" | "tabela_estimada";
 };
 
 function getRegionByCep(cep: string): Region {
@@ -54,7 +73,54 @@ export function formatCep(raw: string): string {
   return `${d.slice(0, 5)}-${d.slice(5)}`;
 }
 
-/** Pure quote from CEP digits + order subtotal (no network). */
+function buildResult(
+  cep: string,
+  valorPedido: number,
+  base: Array<{ servico: FreteServiceName; preco: number; prazo: number }>,
+  fonte: FreteQuoteResult["fonte"],
+  meta?: { cidade?: string; estado?: string }
+): FreteQuoteResult {
+  const limite = freeShippingThreshold();
+  const freteGratisSedex = limite > 0 && valorPedido >= limite;
+  const ordem: FreteServiceName[] = ["SEDEX", "PAC"];
+  const opcoes = ordem
+    .map((servico) => base.find((o) => o.servico === servico))
+    .filter((o): o is { servico: FreteServiceName; preco: number; prazo: number } => Boolean(o))
+    .map((o) => {
+      const gratis = o.servico === "SEDEX" && freteGratisSedex;
+      return {
+        servico: o.servico,
+        transportadora: "Correios",
+        preco: gratis ? 0 : Number(o.preco.toFixed(2)),
+        prazo: o.prazo,
+        gratis,
+        descricao:
+          o.servico === "SEDEX"
+            ? `Entrega expressa em até ${o.prazo} dias úteis`
+            : `Entrega econômica em até ${o.prazo} dias úteis`,
+      };
+    });
+
+  return {
+    cep: formatCep(cep),
+    cidade: meta?.cidade ?? "",
+    estado: meta?.estado ?? "",
+    opcoes,
+    observacao:
+      limite <= 0
+        ? fonte === "correios_api"
+          ? "Valores e prazos calculados na API dos Correios."
+          : "Valores estimados por região."
+        : freteGratisSedex
+          ? `SEDEX grátis para pedidos acima de R$ ${brl(limite)}.`
+          : valorPedido > 0
+            ? `Faltam R$ ${brl(limite - valorPedido)} para frete SEDEX grátis`
+            : `Frete SEDEX grátis em compras acima de R$ ${brl(limite)}`,
+    fonte,
+  };
+}
+
+/** Pure quote from CEP digits + order subtotal using the regional table (no network). */
 export function quoteFreteFromCep(
   cepDigits: string,
   valorPedido = 0,
@@ -64,52 +130,81 @@ export function quoteFreteFromCep(
   if (cep.length !== 8) {
     return { error: "CEP inválido. Informe 8 dígitos.", status: 400 };
   }
-
-  const region = getRegionByCep(cep);
-  const tabela = CORREIOS_TABLE[region];
-  const freteGratisSedex = valorPedido >= 299.9;
-
-  return {
-    cep: formatCep(cep),
-    cidade: meta?.cidade ?? "",
-    estado: meta?.estado ?? "",
-    opcoes: [
-      {
-        servico: "SEDEX",
-        transportadora: "Correios",
-        preco: freteGratisSedex ? 0 : tabela.sedex.price,
-        prazo: tabela.sedex.days,
-        gratis: freteGratisSedex,
-        descricao: `Entrega expressa em ${tabela.sedex.days} dias úteis`,
-      },
-      {
-        servico: "PAC",
-        transportadora: "Correios",
-        preco: tabela.pac.price,
-        prazo: tabela.pac.days,
-        gratis: false,
-        descricao: `Entrega econômica em ${tabela.pac.days} dias úteis`,
-      },
+  const tabela = CORREIOS_TABLE[getRegionByCep(cep)];
+  const extra = handlingDays();
+  return buildResult(
+    cep,
+    valorPedido,
+    [
+      { servico: "SEDEX", preco: tabela.sedex.price, prazo: tabela.sedex.days + extra - 1 },
+      { servico: "PAC", preco: tabela.pac.price, prazo: tabela.pac.days + extra - 1 },
     ],
-    observacao: freteGratisSedex
-      ? "SEDEX grátis para pedidos acima de R$ 299,90."
-      : valorPedido > 0
-        ? `Faltam R$ ${(299.9 - valorPedido).toFixed(2).replace(".", ",")} para frete SEDEX grátis`
-        : "Frete SEDEX grátis em compras acima de R$ 299,90",
-    fonte: process.env.CORREIOS_USERNAME ? "correios_api" : "tabela_estimada",
-  };
+    "tabela_estimada",
+    meta
+  );
+}
+
+/* Cache curto das cotações dos Correios (mesma rota + nº de pares). */
+const quoteCache = new Map<string, { at: number; value: CorreiosCotacao[] }>();
+const QUOTE_TTL = 30 * 60_000;
+
+/** Só para testes. */
+export function __resetQuoteCache() {
+  quoteCache.clear();
+}
+
+/**
+ * Cotação completa: Correios (se configurado) com fallback automático para a tabela.
+ * Usada tanto pela API pública quanto pela criação do pedido.
+ */
+export async function quoteShipping(input: {
+  cep: string;
+  subtotal: number;
+  pares?: number;
+  cidade?: string;
+  estado?: string;
+}): Promise<FreteQuoteResult | { error: string; status: number }> {
+  const cep = normalizeCep(input.cep);
+  if (cep.length !== 8) return { error: "CEP inválido. Informe 8 dígitos.", status: 400 };
+  const pares = Math.max(1, Math.round(input.pares ?? 1));
+  const meta = { cidade: input.cidade, estado: input.estado };
+
+  if (getCorreiosConfig()) {
+    const key = `${cep}|${pares}`;
+    const hit = quoteCache.get(key);
+    let cotacoes = hit && Date.now() - hit.at < QUOTE_TTL ? hit.value : null;
+    if (!cotacoes) {
+      cotacoes = await cotarCorreios(cep, pares);
+      if (cotacoes) {
+        quoteCache.set(key, { at: Date.now(), value: cotacoes });
+        if (quoteCache.size > 500) quoteCache.delete(quoteCache.keys().next().value as string);
+      }
+    }
+    if (cotacoes?.length) {
+      const extra = handlingDays();
+      return buildResult(
+        cep,
+        input.subtotal,
+        cotacoes.map((c) => ({ servico: c.servico, preco: c.preco, prazo: c.prazo + extra })),
+        "correios_api",
+        meta
+      );
+    }
+  }
+  return quoteFreteFromCep(cep, input.subtotal, meta);
 }
 
 /** Resolve a selected service against a fresh server quote. Rejects client price. */
-export function resolveShippingForOrder(input: {
+export async function resolveShippingForOrder(input: {
   cep?: string;
   service?: string;
   /** Ignored — never trusted. */
   clientPrice?: number;
   subtotal: number;
+  pares?: number;
   cidade?: string;
   estado?: string;
-}):
+}): Promise<
   | {
       ok: true;
       shipping: {
@@ -119,9 +214,11 @@ export function resolveShippingForOrder(input: {
         price: number;
         days: number;
         id: string;
+        source: FreteQuoteResult["fonte"];
       };
     }
-  | { ok: false; error: string } {
+  | { ok: false; error: string }
+> {
   const cep = normalizeCep(input.cep || "");
   if (cep.length !== 8) {
     return { ok: false, error: "CEP de frete inválido" };
@@ -131,7 +228,10 @@ export function resolveShippingForOrder(input: {
     return { ok: false, error: "Selecione SEDEX ou PAC" };
   }
 
-  const quoted = quoteFreteFromCep(cep, input.subtotal, {
+  const quoted = await quoteShipping({
+    cep,
+    subtotal: input.subtotal,
+    pares: input.pares,
     cidade: input.cidade,
     estado: input.estado,
   });
@@ -153,6 +253,7 @@ export function resolveShippingForOrder(input: {
       carrier: opcao.transportadora,
       price: Number(opcao.preco.toFixed(2)),
       days: opcao.prazo,
+      source: quoted.fonte,
     },
   };
 }
@@ -160,7 +261,8 @@ export function resolveShippingForOrder(input: {
 /** Full quote with ViaCEP city/state enrichment (for HTTP API). */
 export async function quoteFrete(
   cepRaw: string,
-  valorPedido = 0
+  valorPedido = 0,
+  pares = 1
 ): Promise<FreteQuoteResult | { error: string; status: number }> {
   const cep = normalizeCep(cepRaw);
   if (cep.length !== 8) {
@@ -172,6 +274,7 @@ export async function quoteFrete(
   try {
     const viaCep = await fetch(`https://viacep.com.br/ws/${cep}/json/`, {
       next: { revalidate: 86400 },
+      signal: AbortSignal.timeout(3500),
     });
     if (viaCep.ok) {
       const data = (await viaCep.json()) as { erro?: boolean; localidade?: string; uf?: string };
@@ -185,5 +288,5 @@ export async function quoteFrete(
     /* continue with region estimate */
   }
 
-  return quoteFreteFromCep(cep, valorPedido, { cidade, estado });
+  return quoteShipping({ cep, subtotal: valorPedido, pares, cidade, estado });
 }

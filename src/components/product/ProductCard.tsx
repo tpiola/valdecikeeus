@@ -35,11 +35,9 @@ function loadStock(slug: string): Promise<StockMap | null> {
 export default function ProductCard({
   product,
   priority = false,
-  index,
 }: {
   product: Product;
   priority?: boolean;
-  index?: number;
 }) {
   const hydrated = useHydrated();
   const isFavRaw = useWishlistStore((s) => s.slugs.includes(product.slug));
@@ -123,11 +121,6 @@ export default function ProductCard({
           )}
         </Link>
 
-        {typeof index === "number" && (
-          <span className="pointer-events-none absolute bottom-3 left-3 font-mono text-[10px] text-stone-500 md:group-hover:opacity-0">
-            {String(index + 1).padStart(2, "0")}
-          </span>
-        )}
 
         {badge && (
           <span className={`pointer-events-none absolute left-3 top-3 ${badge.cls}`}>{badge.label}</span>

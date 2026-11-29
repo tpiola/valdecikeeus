@@ -6,7 +6,7 @@ import { PRODUCTS } from "@/lib/products";
 const TILES = [
   {
     key: "slides",
-    eyebrow: "(A) Slide",
+    eyebrow: "Slide",
     title: "Faixa larga,\npé firme.",
     copy: "Bahamas e Toledo. Do café da manhã ao pós-banho.",
     href: "/colecao?categoria=slides",
@@ -15,7 +15,7 @@ const TILES = [
   },
   {
     key: "flipflops",
-    eyebrow: "(B) Chinelo de dedo",
+    eyebrow: "Chinelo de dedo",
     title: "O clássico\ndo verão.",
     copy: "Linha Malibu. Leve, seca rápido, vai pra tudo.",
     href: "/colecao?categoria=flipflops",
@@ -30,7 +30,6 @@ export default function CategoryDuo() {
       <div className="grid gap-3 md:grid-cols-2 md:gap-4">
         {TILES.map((t, i) => {
           const product = PRODUCTS.find((p) => p.slug === t.image) ?? PRODUCTS[0];
-          const count = PRODUCTS.filter((p) => p.category === t.key).length;
           const dark = t.bg.includes("ink");
           return (
             <Link
@@ -42,9 +41,7 @@ export default function CategoryDuo() {
             >
               <div className="relative z-[2] flex items-start justify-between">
                 <p className={`eyebrow ${dark ? "text-accent" : "text-accent-ink"}`}>{t.eyebrow}</p>
-                <span className="font-mono text-[11px] uppercase tracking-[0.1em] opacity-60">
-                  {String(count).padStart(2, "0")} modelos
-                </span>
+
               </div>
 
               <div className="media-settle pointer-events-none absolute inset-x-0 top-[9%] z-[1] mx-auto aspect-square w-[64%] max-w-[26rem] transition-transform duration-[1.2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-3 group-hover:rotate-[-6deg] group-hover:scale-[1.06]">

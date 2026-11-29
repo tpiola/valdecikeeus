@@ -18,7 +18,7 @@ export default function Anatomy() {
       <div className="container-x section-y relative z-[2]">
         <div className="flex flex-wrap items-end justify-between gap-8">
           <div>
-            <p className="eyebrow text-accent">(03) — Anatomia do par</p>
+            <p className="eyebrow text-accent">Anatomia do par</p>
             <h2 className="display-xl mt-4 max-w-[14ch]">Feito pra durar o verão inteiro.</h2>
           </div>
           <Link href={`/produto/${product.slug}`} className="btn btn-light">
@@ -50,8 +50,7 @@ export default function Anatomy() {
                 className={`reveal flex flex-col md:absolute md:w-[17rem] ${p.pos}`}
                 data-d={i % 4 || undefined}
               >
-                <span className="font-mono text-xs text-accent">{p.n}</span>
-                <span className="draw-x mt-3 h-px w-12 bg-accent" aria-hidden />
+                <span className="draw-x h-px w-12 bg-accent" aria-hidden />
                 <h3 className="mt-4 font-display text-2xl font-medium leading-tight">{p.title}</h3>
                 <p className="mt-2 text-sm leading-6 text-white/60">{p.copy}</p>
               </li>

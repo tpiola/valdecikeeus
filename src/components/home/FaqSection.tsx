@@ -21,7 +21,7 @@ export default function FaqSection({
         {showIntro && (
           <div className="md:col-span-4">
             <div className="md:sticky md:top-[calc(var(--header-h)+2rem)]">
-              <p className="eyebrow text-stone-500">(05) — Perguntas</p>
+              <p className="eyebrow text-stone-500">Perguntas frequentes</p>
               <h2 className="display-lg mt-4">Antes de você perguntar.</h2>
               <p className="mt-5 max-w-xs text-[15px] leading-7 text-stone-600">
                 Não achou sua dúvida? Veja{" "}
@@ -52,7 +52,6 @@ export default function FaqSection({
                       aria-controls={panelId}
                       className="group flex w-full items-start gap-5 py-6 text-left md:py-7"
                     >
-                      <span className="mt-1.5 font-mono text-xs text-stone-400">{String(i + 1).padStart(2, "0")}</span>
                       <span className="flex-1 font-display text-xl font-medium leading-snug tracking-[-0.015em] transition-colors group-hover:text-accent-ink md:text-2xl">
                         {item.question}
                       </span>
@@ -73,7 +72,7 @@ export default function FaqSection({
                     }`}
                   >
                     <div className="overflow-hidden">
-                      <p className="max-w-2xl pb-7 pl-10 text-[15px] leading-7 text-stone-600">{item.answer}</p>
+                      <p className="max-w-2xl pb-7 pr-12 text-[15px] leading-7 text-stone-600">{item.answer}</p>
                     </div>
                   </div>
                 </li>

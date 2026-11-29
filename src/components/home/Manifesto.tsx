@@ -20,7 +20,7 @@ export default function Manifesto() {
   return (
     <section className="container-x section-y">
       <div className="grid gap-10 md:grid-cols-12">
-        <p className="eyebrow text-stone-500 md:col-span-3 md:pt-4">(01) — Por que Keeus</p>
+        <p className="eyebrow text-stone-500 md:col-span-3 md:pt-4">Por que Keeus</p>
         <p className="lit-text font-display text-[clamp(1.9rem,4.4vw,4.4rem)] font-medium leading-[1.04] tracking-[-0.025em] md:col-span-9">
           {PARTS.map(([text, hl], i) =>
             hl ? (

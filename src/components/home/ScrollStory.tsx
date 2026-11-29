@@ -114,7 +114,7 @@ export default function ScrollStory() {
 
   const intro = (
     <div>
-      <p className="eyebrow text-stone-500">(02) — Do pé ao lugar</p>
+      <p className="eyebrow text-stone-500">Do pé ao lugar</p>
       <h2 className="display-xl mt-4">Um par pra cada momento.</h2>
     </div>
   );
@@ -146,8 +146,7 @@ export default function ScrollStory() {
             <div className="container-x w-full">{intro}</div>
             <div className="container-x mt-10 grid min-h-0 w-full flex-1 grid-cols-12 gap-10">
               <div className="relative col-span-5 flex flex-col">
-                <div className="flex items-center gap-4 font-mono text-xs text-stone-500">
-                  <span className="text-ink">{String(active + 1).padStart(2, "0")}</span>
+                <div className="flex items-center">
                   <span className="relative h-px flex-1 bg-line">
                     <span
                       ref={barRef}
@@ -155,7 +154,6 @@ export default function ScrollStory() {
                       style={{ transform: "scaleX(0)" }}
                     />
                   </span>
-                  <span>{String(FRAMES.length).padStart(2, "0")}</span>
                 </div>
                 <div className="relative flex-1">
                   {FRAMES.map((f, i) => (

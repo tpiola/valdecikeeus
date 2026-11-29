@@ -24,9 +24,6 @@ export default function FavoritosPage() {
           <p className="eyebrow text-accent-ink">Sua seleção</p>
           <h1 className="display-xl mt-4">
             Favoritos
-            <sup className="ml-3 align-super font-mono text-base font-normal tracking-normal text-stone-400">
-              ({String(products.length).padStart(2, "0")})
-            </sup>
           </h1>
         </div>
         {products.length > 0 && (

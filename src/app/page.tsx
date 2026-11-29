@@ -94,7 +94,7 @@ export default function Home() {
         <section className="container-x section-y">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
-              <p className="eyebrow text-stone-500">(04) — Kits</p>
+              <p className="eyebrow text-stone-500">Kits</p>
               <h2 className="display-xl mt-4 max-w-[12ch]">Dois pares, preço de kit.</h2>
             </div>
             <Link href="/colecao?categoria=kits" className="btn btn-outline">

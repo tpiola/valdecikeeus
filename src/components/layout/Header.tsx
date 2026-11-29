@@ -211,24 +211,21 @@ export default function Header() {
             >
               <Heart size={19} strokeWidth={1.8} />
               {favCount > 0 && (
-                <span className="absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-accent px-1 font-mono text-[10px] font-semibold text-ink">
+                <span className="absolute right-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-ink px-1 font-mono text-[10px] font-semibold text-paper ring-2 ring-paper">
                   {favCount}
                 </span>
               )}
             </Link>
             <button
               onClick={openCart}
-              className={`relative flex h-11 items-center gap-2 rounded-full pl-2.5 pr-2.5 transition md:pr-3.5 ${
+              className={`relative flex h-11 w-11 items-center justify-center rounded-full transition ${
                 overlay ? "hover:bg-current/10" : "hover:bg-sand"
               }`}
               aria-label={`Abrir sacola: ${cartCount} item(ns)`}
             >
               <ShoppingBag size={19} strokeWidth={1.8} />
-              <span className="hidden font-mono text-[11px] font-medium md:inline">
-                ({String(cartCount).padStart(2, "0")})
-              </span>
               {cartCount > 0 && (
-                <span className="absolute right-0.5 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-accent px-1 font-mono text-[10px] font-semibold text-ink md:hidden">
+                <span className="absolute right-0.5 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-ink px-1 font-mono text-[10px] font-semibold text-paper ring-2 ring-paper">
                   {cartCount}
                 </span>
               )}
@@ -372,7 +369,6 @@ export default function Header() {
                         <span className="font-display text-[2.1rem] font-medium leading-none tracking-tight">
                           {link.label}
                         </span>
-                        <span className="font-mono text-[11px] text-white/40">0{i + 1}</span>
                       </Link>
                     </div>
                   </div>

@@ -107,9 +107,6 @@ export default function ProductGallery({
             </button>
           ))}
         </div>
-        <span className="absolute right-4 top-4 rounded-full bg-paper/80 px-2.5 py-1 font-mono text-[11px] backdrop-blur">
-          {String(active + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}
-        </span>
       </div>
 
       {/* Desktop */}
@@ -134,9 +131,6 @@ export default function ProductGallery({
                 <ZoomImage src={src} alt={`${alt} — foto ${i + 1} de ${images.length}`} />
               </div>
             )}
-            <figcaption className="pointer-events-none absolute left-4 top-4 font-mono text-[11px] text-stone-500">
-              {String(i + 1).padStart(2, "0")}
-            </figcaption>
           </figure>
           );
         })}

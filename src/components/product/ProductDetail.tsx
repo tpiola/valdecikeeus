@@ -314,7 +314,7 @@ export default function ProductDetail({
                 <ShippingCutoff />
               </div>
 
-              <ShippingCalculator productPrice={product.price} />
+              <ShippingCalculator productPrice={product.price} pairs={product.category === "kits" ? 2 : 1} />
 
               <div className="mt-8 border-t border-line">
                 <Accordion title="Frete com prazo real" icon={<Truck size={18} />} defaultOpen>

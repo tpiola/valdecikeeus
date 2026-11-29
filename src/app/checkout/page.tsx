@@ -13,6 +13,8 @@ import {
   CreditCard,
 } from "lucide-react";
 import { useCartStore } from "@/lib/store/cart";
+import { WHATSAPP } from "@/lib/constants";
+import { formatBRL } from "@/lib/format";
 import ShippingCalculator, {
   type SelectedShippingQuote,
 } from "@/components/product/ShippingCalculator";
@@ -54,6 +56,7 @@ export default function CheckoutPage() {
   const [step, setStep] = useState<Step>("form");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [whatsFallback, setWhatsFallback] = useState(false);
   const [paymentNote, setPaymentNote] = useState<string | null>(null);
   const [paymentConfigured, setPaymentConfigured] = useState(false);
   const [order, setOrder] = useState<CreatedOrder | null>(null);
@@ -66,6 +69,7 @@ export default function CheckoutPage() {
   });
 
   const subtotal = items.reduce((acc, i) => acc + i.product.price * i.quantity, 0);
+  const pairs = items.reduce((acc, i) => acc + i.quantity * (i.product.category === "kits" ? 2 : 1), 0);
   const shippingPrice = shipping?.price ?? 0;
   const orderTotal = Number((subtotal + shippingPrice).toFixed(2));
 
@@ -140,6 +144,7 @@ export default function CheckoutPage() {
         }),
       });
       const data = await res.json();
+      setWhatsFallback(res.status === 503 && data.error === "orders_unavailable");
       if (!res.ok) {
         throw new Error(
           data.message ||
@@ -391,6 +396,7 @@ export default function CheckoutPage() {
                 <ShippingCalculator
                   key={customer.address.cep.replace(/\D/g, "").slice(0, 8) || "cep"}
                   productPrice={subtotal}
+                  pairs={pairs}
                   initialCep={customer.address.cep}
                   compact
                   autoCalculate
@@ -512,10 +518,35 @@ export default function CheckoutPage() {
               </div>
             </div>
 
-            {error && (
+            {error && !whatsFallback && (
               <p className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-700" role="alert">
                 {error}
               </p>
+            )}
+            {error && whatsFallback && (
+              <div role="alert" className="rounded-[20px] bg-ink p-5 text-white">
+                <p className="text-sm leading-6 text-white/80">{error}</p>
+                <a
+                  href={WHATSAPP.href(
+                    [
+                      "Olá! Quero finalizar este pedido pelo site da Keeus:",
+                      ...items.map(
+                        (i) =>
+                          `• ${i.product.name} — tam. ${i.size} — ${i.quantity}x ${formatBRL(i.product.price)}`
+                      ),
+                      shipping ? `Frete: ${shipping.service} ${formatBRL(shipping.price)} (CEP ${shipping.cep})` : "",
+                      `Nome: ${customer.name}`,
+                    ]
+                      .filter(Boolean)
+                      .join("\n")
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-accent mt-4 w-full"
+                >
+                  Finalizar pelo WhatsApp
+                </a>
+              </div>
             )}
 
             {!canSubmit && missingHints.length > 0 && (

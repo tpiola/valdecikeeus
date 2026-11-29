@@ -147,9 +147,6 @@ export default async function ColecaoPage({ searchParams }: { searchParams: Prom
         <div className="mt-10 grid gap-6 md:mt-16 md:grid-cols-12 md:items-end">
           <h1 className="display-xxl break-words md:col-span-8">
             {title}
-            <sup className="ml-3 align-super font-mono text-base font-normal tracking-normal text-stone-400 md:text-xl">
-              ({String(products.length).padStart(2, "0")})
-            </sup>
           </h1>
           <p className="max-w-sm text-[15px] leading-7 text-stone-600 md:col-span-4 md:justify-self-end md:pb-3">{lede}</p>
         </div>
@@ -171,9 +168,6 @@ export default async function ColecaoPage({ searchParams }: { searchParams: Prom
                   }`}
                 >
                   {tab.label}
-                  <span className={`font-mono text-[10px] ${isActive ? "text-white/60" : "text-stone-400"}`}>
-                    {String(tab.count).padStart(2, "0")}
-                  </span>
                 </Link>
               );
             })}

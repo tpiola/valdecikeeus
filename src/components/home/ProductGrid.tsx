@@ -33,9 +33,6 @@ export default function ProductGrid({
             {eyebrow && <p className="eyebrow text-accent-ink">{eyebrow}</p>}
             <Heading className="display-lg mt-3">
               {title}
-              <sup className="ml-2 align-super font-mono text-sm font-normal tracking-normal text-stone-400 md:text-base">
-                ({String(products.length).padStart(2, "0")})
-              </sup>
             </Heading>
             {subtitle && <p className="mt-4 max-w-lg text-[15px] leading-7 text-stone-600">{subtitle}</p>}
           </div>
@@ -53,7 +50,7 @@ export default function ProductGrid({
         <div className="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 md:gap-y-14 lg:grid-cols-3 xl:grid-cols-4">
           {products.map((product, i) => (
             <Reveal key={product.id} delay={(i % 4) * 70}>
-              <ProductCard product={product} index={i} priority={i < 2} />
+              <ProductCard product={product} priority={i < 2} />
             </Reveal>
           ))}
         </div>

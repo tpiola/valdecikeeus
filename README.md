@@ -9,6 +9,18 @@ Loja virtual (e-commerce) desenvolvida em Next.js, parte do portfólio piola.bui
 - Zustand (sacola e favoritos persistidos)
 - Lenis (scroll suave só em desktop) — animações de scroll em CSS (`animation-timeline`), sem framer-motion
 
+## Rodar e testar
+
+```bash
+npm ci
+cp .env.example .env.local   # opcional — sem nada, o site roda com frete estimado e pedidos via WhatsApp
+npm run dev
+npm test                     # unitários + SQL em Postgres em memória
+npm run build && npm run test:e2e
+```
+
+Configuração de banco (Supabase), Correios e Mercado Pago: [`docs/commerce-setup.md`](docs/commerce-setup.md). Status em `/api/health`.
+
 ## Design system v2
 
 - Cores: ink `#0A0A0A`, paper `#FAF8F5`, sand `#F1ECE4`, laranja Keeus `#FF5F1F` (texto pequeno em laranja usa `accent-ink` `#B83C0A` para contraste AA)

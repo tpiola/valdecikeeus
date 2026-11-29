@@ -234,9 +234,6 @@ export default function Hero() {
       {/* Conteúdo */}
       <div className="hero-text-scroll container-x relative z-[2] flex w-full flex-1 flex-col pb-6 pt-[calc(var(--header-h)+2.25rem)] md:pb-8 md:pt-[calc(var(--header-h)+3rem)]">
         <div className="intro-up flex items-center gap-3" style={{ color: slide.muted }}>
-          <span className="eyebrow tabular-nums">
-            {String(active + 1).padStart(2, "0")} / {String(SLIDES.length).padStart(2, "0")}
-          </span>
           <span className="h-px w-10 bg-current" aria-hidden />
           <span key={`k-${active}`} className="eyebrow hero-swap">
             {slide.kicker}
@@ -322,7 +319,7 @@ export default function Hero() {
                     className="hidden truncate font-mono text-[10.5px] uppercase tracking-[0.1em] transition-opacity duration-500 md:block"
                     style={{ opacity: i === active ? 1 : 0.5 }}
                   >
-                    {String(i + 1).padStart(2, "0")} — {s.word}
+                    {s.word}
                   </span>
                 </button>
               ))}

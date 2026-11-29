@@ -18,6 +18,7 @@ export interface FreteResult {
   estado: string;
   opcoes: FreteOpcao[];
   observacao: string;
+  fonte?: "correios_api" | "tabela_estimada";
 }
 
 /** Normalized quote passed to checkout / order create. */
@@ -32,6 +33,8 @@ export interface SelectedShippingQuote {
 
 type Props = {
   productPrice?: number;
+  /** Nº de pares na cotação (peso/volume da caixa). Kits contam 2. */
+  pairs?: number;
   /** Prefill CEP (e.g. from checkout address). */
   initialCep?: string;
   /** When set, options are selectable and invoke this callback. */
@@ -58,6 +61,7 @@ function chegaLabel(days: number): string {
 
 export default function ShippingCalculator({
   productPrice = 0,
+  pairs = 1,
   initialCep = "",
   onSelect,
   selectedService = null,
@@ -86,7 +90,7 @@ export default function ShippingCalculator({
     setResult(null);
 
     try {
-      const res = await fetch(`/api/frete?cep=${raw}&valor=${productPrice}`);
+      const res = await fetch(`/api/frete?cep=${raw}&valor=${productPrice}&pares=${pairs}`);
       const data = await res.json();
 
       if (!res.ok) {
@@ -117,7 +121,7 @@ export default function ShippingCalculator({
     const t = window.setTimeout(() => void calculate(raw), 120);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [autoCalculate, cep, productPrice]);
+  }, [autoCalculate, cep, productPrice, pairs]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") {
@@ -287,11 +291,14 @@ export default function ShippingCalculator({
           )}
 
           {result.observacao && (
-            <p className="rounded-lg bg-surface p-2.5 text-[11px] text-muted">{result.observacao}</p>
+            <p className="rounded-xl bg-accent-light px-3 py-2.5 text-xs font-medium text-ink">{result.observacao}</p>
           )}
 
           <p className="text-[11px] text-stone-500">
-            Prazo em dias úteis após confirmação do pagamento. Valores estimados pelos Correios.
+            Prazo em dias úteis após a confirmação do pagamento, já com o dia de separação.{" "}
+            {result.fonte === "correios_api"
+              ? "Preço e prazo calculados na hora pelos Correios."
+              : "Valores estimados por região — confirmados no fechamento do pedido."}
           </p>
         </div>
       )}
