@@ -26,12 +26,14 @@ export default function FloatingActions() {
   }, []);
 
   const hasStickyBar = pathname?.startsWith("/produto/") || pathname?.startsWith("/checkout");
+  // Na home o hero tem controles no canto — o botão aparece depois dele
+  const hideOnHero = pathname === "/" && !scrolled;
 
   return (
     <div
       className={`fixed bottom-5 right-4 z-40 flex flex-col items-end gap-2.5 md:bottom-7 md:right-7 ${
         hasStickyBar ? "max-md:hidden" : ""
-      }`}
+      } ${hideOnHero ? "pointer-events-none translate-y-4 opacity-0" : "translate-y-0 opacity-100"} transition-[opacity,transform] duration-500`}
     >
       <button
         type="button"
@@ -48,6 +50,7 @@ export default function FloatingActions() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`Falar no WhatsApp ${WHATSAPP.display}`}
+        data-magnetic
         className="group flex h-14 items-center gap-0 overflow-hidden rounded-full bg-[#25D366] pl-4 pr-4 text-ink shadow-[0_18px_40px_-14px_rgba(37,211,102,0.8)] transition-all duration-500 hover:gap-2.5 hover:pr-5"
       >
         <WhatsAppGlyph className="h-6 w-6 shrink-0" />

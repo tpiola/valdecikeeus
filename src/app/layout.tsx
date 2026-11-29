@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { ViewTransition } from "react";
 import localFont from "next/font/local";
 import { JetBrains_Mono } from "next/font/google";
 import "./globals.css";
@@ -49,7 +50,7 @@ export const metadata: Metadata = {
     template: `%s | Keeus`,
   },
   description:
-    "Slide e chinelo de dedo Keeus. Foto real de cada modelo e tabela de tamanho (conforme o modelo) para escolher antes de comprar.",
+    "Slide e chinelo de dedo Keeus. Conforto para o verão inteiro, tabela de tamanho por modelo e frete cotado pelo CEP.",
   keywords: [
     "chinelos Keeus",
     "chinelo slide",
@@ -70,7 +71,7 @@ export const metadata: Metadata = {
   manifest: "/site.webmanifest",
   openGraph: {
     title: "Keeus — Slide e Chinelo de Dedo | Loja Oficial",
-    description: "Slides e chinelos Keeus com fotos reais, frete pelo CEP e Pix ou cartão.",
+    description: "Slides e chinelos Keeus com numeração 34–45, frete pelo CEP e Pix ou cartão.",
     url: SITE.url,
     siteName: "Keeus",
     locale: "pt_BR",
@@ -80,7 +81,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Keeus — Slide e Chinelo de Dedo | Loja Oficial",
-    description: "Slide e chinelo de dedo Keeus, com foto real e escolha de tamanho antes de comprar.",
+    description: "Slide e chinelo de dedo Keeus, com escolha de tamanho e frete pelo CEP antes de comprar.",
     images: ["/og-image.png"],
   },
   robots: { index: true, follow: true },
@@ -104,7 +105,7 @@ export default function RootLayout({
       availableLanguage: "Portuguese",
     },
     description:
-      "Keeus — slides e chinelos de dedo com fotos reais, frete cotado pelo CEP e pagamento via Pix ou cartão.",
+      "Keeus — slides e chinelos de dedo com frete cotado pelo CEP e pagamento via Pix ou cartão.",
     address: {
       "@type": "PostalAddress",
       addressCountry: "BR",
@@ -144,7 +145,7 @@ export default function RootLayout({
               alternateName: "Keeus Chinelos",
               url: SITE.url,
               description:
-                "Catálogo Keeus de slides e chinelos de dedo com fotos reais e informações de produto.",
+                "Catálogo Keeus de slides e chinelos de dedo com tamanhos e informações de produto.",
               inLanguage: "pt-BR",
               potentialAction: {
                 "@type": "SearchAction",
@@ -155,7 +156,10 @@ export default function RootLayout({
           }}
         />
         <Header />
-        <main className="flex-1" id="conteudo" tabIndex={-1}>{children}</main>
+        <main className="flex-1" id="conteudo" tabIndex={-1}>
+          <ViewTransition default="page">{children}
+          </ViewTransition>
+        </main>
         <Footer />
         <CartDrawer />
         <FloatingActions />

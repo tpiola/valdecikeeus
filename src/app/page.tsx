@@ -67,7 +67,7 @@ export default function Home() {
 
       <div className="bg-ink py-5 text-white md:py-6">
         <Marquee
-          items={["Slide", "Chinelo de dedo", "Foto real", "34 — 45", "Pix ou cartão", "Frete pelo CEP"]}
+          items={["Slide", "Chinelo de dedo", "34 — 45", "Pix ou cartão", "Frete pelo CEP"]}
           itemClassName="font-display text-3xl font-medium uppercase tracking-[-0.01em] md:text-5xl"
           separator="✦"
         />
@@ -80,7 +80,7 @@ export default function Home() {
       <ProductGrid
         eyebrow="Coleção verão"
         title="Todos os pares"
-        subtitle="Slides e chinelos de dedo com foto real de cada modelo. Passe o mouse para adicionar direto pelo tamanho."
+        subtitle="Slides e chinelos de dedo da coleção verão. Passe o mouse para adicionar direto pelo tamanho."
         products={pairs}
         viewAllHref="/colecao"
       />
@@ -109,6 +109,7 @@ export default function Home() {
                 <Link
                   key={kit.slug}
                   href={`/produto/${kit.slug}`}
+                  data-cursor="Ver kit"
                   className={`group reveal relative flex min-h-[34rem] flex-col justify-between overflow-hidden rounded-[28px] p-7 md:p-10 ${
                     i === 0 ? "bg-sand" : "bg-accent-light"
                   }`}

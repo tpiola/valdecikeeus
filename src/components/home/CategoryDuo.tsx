@@ -36,6 +36,7 @@ export default function CategoryDuo() {
             <Link
               key={t.key}
               href={t.href}
+              data-cursor="Explorar"
               className={`group reveal relative flex min-h-[34rem] flex-col justify-between overflow-hidden rounded-[28px] p-7 md:min-h-[44rem] md:p-10 ${t.bg} ${dark ? "grain" : ""}`}
               data-d={i || undefined}
             >
@@ -46,7 +47,7 @@ export default function CategoryDuo() {
                 </span>
               </div>
 
-              <div className="pointer-events-none absolute inset-x-0 top-[9%] z-[1] mx-auto aspect-square w-[64%] max-w-[26rem] transition-transform duration-[1.2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-3 group-hover:rotate-[-6deg] group-hover:scale-[1.06]">
+              <div className="media-settle pointer-events-none absolute inset-x-0 top-[9%] z-[1] mx-auto aspect-square w-[64%] max-w-[26rem] transition-transform duration-[1.2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-3 group-hover:rotate-[-6deg] group-hover:scale-[1.06]">
                 <Image
                   src={product.image}
                   alt=""

@@ -52,7 +52,7 @@ function productFor(slug: string) {
 
 function Media({ video }: { video: Frame["video"] }) {
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-[28px] bg-white">
+    <div className="relative h-full w-full overflow-hidden rounded-[28px] bg-white" data-cursor="Play">
       <LazyVideo
         mp4={video.mp4}
         webm={video.webm}

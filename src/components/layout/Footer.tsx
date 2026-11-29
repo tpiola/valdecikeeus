@@ -38,7 +38,7 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="grain relative overflow-hidden bg-ink text-white">
+    <footer className="panel-expand grain relative overflow-hidden bg-ink text-white">
       <div className="container-x relative z-[2] pt-20 md:pt-28">
         {/* CTA de atendimento */}
         <div className="grid gap-10 border-b border-white/10 pb-16 md:grid-cols-12 md:pb-20">
@@ -75,6 +75,7 @@ export default function Footer() {
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-accent"
+              data-magnetic
             >
               Abrir conversa
               <ArrowUpRight size={17} className="btn-arrow" />
@@ -93,7 +94,7 @@ export default function Footer() {
               className="h-auto w-16"
             />
             <p className="mt-6 max-w-xs text-[15px] leading-7 text-white/55">
-              Slides e chinelos de dedo com foto real, numeração clara e frete cotado pelo CEP.
+              Slides e chinelos de dedo para o verão inteiro — numeração clara e frete cotado pelo CEP.
             </p>
           </div>
           {columns.map((col) => (
@@ -132,8 +133,15 @@ export default function Footer() {
 
       {/* Wordmark gigante */}
       <div className="relative z-[2] select-none overflow-hidden" aria-hidden>
-        <p className="rise-scale origin-bottom text-center font-display text-[27vw] font-semibold leading-[0.74] tracking-[-0.06em] text-white">
-          keeus<span className="text-accent">.</span>
+        <p className="letter-rise text-center font-display text-[27vw] font-semibold leading-[0.74] tracking-[-0.06em] text-white">
+          {"keeus".split("").map((ch, i) => (
+            <span key={i} style={{ "--i": i } as React.CSSProperties}>
+              {ch}
+            </span>
+          ))}
+          <span className="text-accent" style={{ "--i": 5 } as React.CSSProperties}>
+            .
+          </span>
         </p>
       </div>
 

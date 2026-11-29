@@ -24,10 +24,8 @@ export default function Header() {
   const now = useNow();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const lastY = useRef(0);
   const searchInput = useRef<HTMLInputElement>(null);
 
   const count = useCartStore((s) => s.count());
@@ -43,10 +41,6 @@ export default function Header() {
     const onScroll = () => {
       const y = window.scrollY;
       setScrolled(y > 24);
-      // Esconde ao descer, mostra ao subir (só depois de passar o topo)
-      setHidden(y > 420 && y > lastY.current + 4);
-      if (y < lastY.current - 4 || y < 420) setHidden(false);
-      lastY.current = y;
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -108,14 +102,14 @@ export default function Header() {
         "Frete e prazo calculados pelo CEP",
       ]
     : [
-        "Foto real de cada modelo",
+        "Coleção verão — slides e chinelos de dedo",
         "Numeração do 34 ao 45",
         "Pix ou cartão via Mercado Pago",
         "Frete e prazo calculados pelo CEP",
         `Dúvida? WhatsApp ${WHATSAPP.display}`,
       ];
 
-  const ink = "text-ink";
+  const ink = overlay ? "" : "text-ink";
   const isActive = (href: string) => {
     const [path, qs] = href.split("?");
     if (pathname !== path) return false;
@@ -131,11 +125,12 @@ export default function Header() {
       </div>
 
       <header
-        className={`sticky top-0 z-50 transition-[transform,background-color,border-color,backdrop-filter] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          hidden && !menuOpen && !searchOpen ? "-translate-y-full" : "translate-y-0"
+        style={overlay ? { color: "var(--hero-fg, #0a0a0a)" } : undefined}
+        className={`site-header-vt sticky top-0 z-50 transition-[transform,background-color,border-color,backdrop-filter,color] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+          ""
         } ${
           overlay
-            ? "border-b border-ink/15 bg-transparent"
+            ? "border-b border-transparent bg-transparent"
             : "border-b border-line bg-paper/85 backdrop-blur-xl backdrop-saturate-150"
         }`}
       >
@@ -176,13 +171,10 @@ export default function Header() {
             className="relative flex h-full items-center justify-center"
             aria-label={`${SITE.name} — página inicial`}
           >
-            <Image
-              src="/assets/brand/logo-ink.png"
-              alt={SITE.name}
-              width={160}
-              height={125}
-              className="h-auto w-[54px] md:w-[62px]"
-              priority
+            <span
+              role="img"
+              aria-label={SITE.name}
+              className={`logo-mask aspect-[320/250] w-[54px] md:w-[62px] ${overlay ? "" : "text-ink"}`}
             />
           </Link>
 
@@ -205,7 +197,7 @@ export default function Header() {
               aria-controls="site-search"
               aria-label="Buscar produtos"
               className={`flex h-11 w-11 items-center justify-center rounded-full transition ${
-                overlay ? "hover:bg-ink/10" : "hover:bg-sand"
+                overlay ? "hover:bg-current/10" : "hover:bg-sand"
               }`}
             >
               <Search size={19} strokeWidth={1.8} />
@@ -213,7 +205,7 @@ export default function Header() {
             <Link
               href="/favoritos"
               className={`relative flex h-11 w-11 items-center justify-center rounded-full transition ${
-                overlay ? "hover:bg-ink/10" : "hover:bg-sand"
+                overlay ? "hover:bg-current/10" : "hover:bg-sand"
               }`}
               aria-label={`Favoritos: ${favCount} item(ns)`}
             >
@@ -227,7 +219,7 @@ export default function Header() {
             <button
               onClick={openCart}
               className={`relative flex h-11 items-center gap-2 rounded-full pl-2.5 pr-2.5 transition md:pr-3.5 ${
-                overlay ? "hover:bg-ink/10" : "hover:bg-sand"
+                overlay ? "hover:bg-current/10" : "hover:bg-sand"
               }`}
               aria-label={`Abrir sacola: ${cartCount} item(ns)`}
             >

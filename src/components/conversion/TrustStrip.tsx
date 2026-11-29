@@ -18,7 +18,7 @@ const ITEMS = [
   },
   {
     icon: Camera,
-    label: "Foto real",
+    label: "Numeração 34–45",
     detail: "O par que você vê é o que chega",
   },
 ] as const;

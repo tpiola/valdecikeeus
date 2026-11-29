@@ -9,18 +9,18 @@ import Marquee from "@/components/ui/Marquee";
 export const metadata: Metadata = {
   title: "Sobre",
   description:
-    "A Keeus vende slide e chinelo de dedo com foto real do modelo, tamanho em centímetros e frete cotado pelo CEP antes de você fechar o pedido.",
+    "A Keeus vende slide e chinelo de dedo com tamanho em centímetros e frete cotado pelo CEP antes de você fechar o pedido.",
   alternates: { canonical: `${SITE.url}/sobre` },
   openGraph: {
     title: "Sobre a Keeus",
     description:
-      "Como a Keeus vende chinelo: foto real do modelo, tamanho conferido em centímetros e frete pelo CEP antes de fechar.",
+      "Como a Keeus vende chinelo: tamanho conferido em centímetros e frete pelo CEP antes de fechar.",
     url: `${SITE.url}/sobre`,
   },
 };
 
 const PRINCIPLES = [
-  ["Foto real", "O anúncio mostra o par que você vai receber — nada de banco de imagem ou foto de outro produto."],
+  ["Conforto de verão", "Palmilha anatômica, tira flexível e solado com aderência — pensado pra usar o dia inteiro."],
   ["Tamanho em cm", "Cada modelo tem a própria numeração, com guia em centímetros. Pé não se mede por achismo."],
   ["Frete com prazo", "CEP mostra SEDEX e PAC com preço e prazo em dias úteis antes de você pagar."],
   ["Troca sem letra miúda", "As condições estão escritas numa página própria. Se não serviu, a gente orienta."],
@@ -148,7 +148,7 @@ export default function SobrePage() {
       </section>
 
       <div className="border-t border-line py-8 text-[#8c847a]">
-        <Marquee decorative items={["Foto real", "Tamanho em cm", "Frete pelo CEP", "Pix ou cartão"]} itemClassName="font-display text-4xl font-medium uppercase md:text-6xl" />
+        <Marquee decorative items={["Conforto de verão", "Tamanho em cm", "Frete pelo CEP", "Pix ou cartão"]} itemClassName="font-display text-4xl font-medium uppercase md:text-6xl" />
       </div>
     </>
   );

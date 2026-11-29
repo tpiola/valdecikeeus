@@ -56,7 +56,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
             </div>
             <div style={{ display: "flex", marginTop: 28, fontSize: 40 }}>{formatBRL(product.price)}</div>
           </div>
-          <div style={{ display: "flex", fontSize: 22, opacity: 0.75 }}>Foto real · Numeração 34–45 · Pix ou cartão</div>
+          <div style={{ display: "flex", fontSize: 22, opacity: 0.75 }}>Numeração 34–45 · Pix ou cartão · Frete pelo CEP</div>
         </div>
         {photo && (
           <img

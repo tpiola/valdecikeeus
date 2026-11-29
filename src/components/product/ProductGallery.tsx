@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, ViewTransition } from "react";
 import Image from "next/image";
 
 function ZoomImage({ src, alt, priority }: { src: string; alt: string; priority?: boolean }) {
@@ -68,14 +68,26 @@ export default function ProductGallery({
         >
           {images.map((src, i) => (
             <div key={src + i} className="relative aspect-square bg-sand">
-              <Image
-                src={src}
-                alt={`${alt} — foto ${i + 1} de ${images.length}`}
-                fill
-                priority={i === 0}
-                sizes="100vw"
-                className="object-contain p-8"
-              />
+              {i === 0 ? (
+                <ViewTransition name={`product-${slug}`} share="morph" default="none">
+                  <Image
+                    src={src}
+                    alt={`${alt} — foto 1 de ${images.length}`}
+                    fill
+                    priority
+                    sizes="100vw"
+                    className="object-contain p-8"
+                  />
+                </ViewTransition>
+              ) : (
+                <Image
+                  src={src}
+                  alt={`${alt} — foto ${i + 1} de ${images.length}`}
+                  fill
+                  sizes="100vw"
+                  className="object-contain p-8"
+                />
+              )}
             </div>
           ))}
         </div>
@@ -111,7 +123,17 @@ export default function ProductGallery({
               i === 0 ? "col-span-2 aspect-[5/4]" : lastAlone ? "col-span-2 aspect-[2/1]" : "aspect-square"
             }`}
           >
-            <ZoomImage src={src} alt={`${alt} — foto ${i + 1} de ${images.length}`} priority={i === 0} />
+            {i === 0 ? (
+              <ViewTransition name={`product-${slug}`} share="morph" default="none">
+                <div className="absolute inset-0" data-cursor="Zoom">
+                  <ZoomImage src={src} alt={`${alt} — foto 1 de ${images.length}`} priority />
+                </div>
+              </ViewTransition>
+            ) : (
+              <div className="absolute inset-0" data-cursor="Zoom">
+                <ZoomImage src={src} alt={`${alt} — foto ${i + 1} de ${images.length}`} />
+              </div>
+            )}
             <figcaption className="pointer-events-none absolute left-4 top-4 font-mono text-[11px] text-stone-500">
               {String(i + 1).padStart(2, "0")}
             </figcaption>

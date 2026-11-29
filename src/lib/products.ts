@@ -355,7 +355,7 @@ export const PRODUCTS: Product[] = [
     sizes: [35, 36, 37, 38, 39, 40, 41, 42, 43, 44],
     colors: ["#1A1A1A"],
     description:
-      "O clássico preto em dobro: Bahamas Preto (slide) + Malibu Preto (chinelo de dedo). Presente simples e bem resolvido — foto real, tamanho pra escolher e preço de kit.",
+      "O clássico preto em dobro: Bahamas Preto (slide) + Malibu Preto (chinelo de dedo). Presente simples e bem resolvido — tamanho pra escolher e preço de kit.",
     image: IMG("bahamas-preto-preto/2k-v2/1.png"),
     gallery: [
       IMG("bahamas-preto-preto/2k-v2/1.png"),

@@ -10,7 +10,7 @@ import Marquee from "@/components/ui/Marquee";
 export const metadata: Metadata = {
   title: "Coleção",
   description:
-    "Coleção Keeus: slides, chinelos de dedo e kits. Fotos reais, numeração 34–45 e frete cotado pelo CEP.",
+    "Coleção Keeus: slides, chinelos de dedo e kits. Numeração 34–45 e frete cotado pelo CEP.",
   alternates: { canonical: `${SITE.url}/colecao` },
   openGraph: {
     title: "Coleção Keeus — Slide e Chinelo de Dedo",
@@ -47,7 +47,7 @@ export default async function ColecaoPage({ searchParams }: { searchParams: Prom
 
   let products: Product[] = PRODUCTS;
   let title = "Coleção";
-  let lede = "Slides de faixa larga, chinelos de dedo e kits. Foto real de cada par e numeração do 34 ao 45.";
+  let lede = "Slides de faixa larga, chinelos de dedo e kits. Numeração do 34 ao 45 e frete cotado pelo CEP.";
   let activeTab = "";
 
   if (categoria === "slides") {
@@ -155,7 +155,7 @@ export default async function ColecaoPage({ searchParams }: { searchParams: Prom
         </div>
       </header>
 
-      <div className="sticky top-0 z-30 mt-10 border-y border-line bg-paper/85 backdrop-blur-xl md:mt-14">
+      <div className="sticky top-[var(--header-h)] z-30 mt-10 border-y border-line bg-paper/85 backdrop-blur-xl md:mt-14">
         <div className="container-x flex items-center justify-between gap-4 py-3">
           <nav className="rail -mx-1 flex-1 !gap-2 px-1" aria-label="Filtrar por categoria">
             {tabs.map((tab) => {
@@ -188,7 +188,7 @@ export default async function ColecaoPage({ searchParams }: { searchParams: Prom
 
       <div className="overflow-hidden border-t border-line py-8 text-[#8c847a]">
         <Marquee
-          items={["Foto real", "Numeração 34—45", "Pix ou cartão", "Frete pelo CEP", "Trocas claras"]}
+          items={["Numeração 34—45", "Pix ou cartão", "Frete pelo CEP", "Trocas claras"]}
           itemClassName="font-display text-4xl font-medium uppercase md:text-6xl"
           decorative
           reverse

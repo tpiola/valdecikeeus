@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useState, ViewTransition } from "react";
 import { Check, Heart, Plus } from "lucide-react";
 import type { Product } from "@/lib/types";
 import { useWishlistStore } from "@/lib/store/wishlist";
@@ -92,12 +92,14 @@ export default function ProductCard({
       onPointerEnter={(e) => e.pointerType === "mouse" && arm()}
       onFocusCapture={arm}
     >
-      <div className="relative aspect-[4/5] overflow-hidden rounded-[18px] bg-sand">
+      <div className="media-settle relative aspect-[4/5] overflow-hidden rounded-[18px] bg-sand">
         <Link
           href={`/produto/${product.slug}`}
           className="absolute inset-0 block"
           aria-label={`Ver ${product.name}`}
+          data-cursor="Ver"
         >
+          <ViewTransition name={`product-${product.slug}`} share="morph" default="none">
           <Image
             src={product.image}
             alt={product.name}
@@ -108,6 +110,7 @@ export default function ProductCard({
             }`}
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
           />
+          </ViewTransition>
           {hoverImage && (
             <Image
               src={hoverImage}

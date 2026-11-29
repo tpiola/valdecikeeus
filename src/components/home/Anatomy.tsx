@@ -14,7 +14,7 @@ const POINTS = [
 export default function Anatomy() {
   const product = PRODUCTS.find((p) => p.slug === "toledo-preto-preto") ?? PRODUCTS[0];
   return (
-    <section className="grain relative overflow-hidden bg-ink text-white">
+    <section className="panel-expand grain relative overflow-hidden bg-ink text-white">
       <div className="container-x section-y relative z-[2]">
         <div className="flex flex-wrap items-end justify-between gap-8">
           <div>
@@ -33,7 +33,7 @@ export default function Anatomy() {
           <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 hidden aspect-square w-[28rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-white/15 md:block" />
           <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[60%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/25 blur-[110px]" />
 
-          <div className="rise-scale relative mx-auto aspect-square w-[88%] max-w-[36rem] md:absolute md:left-1/2 md:top-1/2 md:w-[36rem] md:-translate-x-1/2 md:-translate-y-1/2">
+          <div className="rise-scale media-settle relative mx-auto aspect-square w-[88%] max-w-[36rem] md:absolute md:left-1/2 md:top-1/2 md:w-[36rem] md:-translate-x-1/2 md:-translate-y-1/2">
             <Image
               src={product.gallery[0]}
               alt={`${product.name} visto de cima`}
@@ -51,7 +51,7 @@ export default function Anatomy() {
                 data-d={i % 4 || undefined}
               >
                 <span className="font-mono text-xs text-accent">{p.n}</span>
-                <span className="mt-3 h-px w-12 bg-white/30" aria-hidden />
+                <span className="draw-x mt-3 h-px w-12 bg-accent" aria-hidden />
                 <h3 className="mt-4 font-display text-2xl font-medium leading-tight">{p.title}</h3>
                 <p className="mt-2 text-sm leading-6 text-white/60">{p.copy}</p>
               </li>

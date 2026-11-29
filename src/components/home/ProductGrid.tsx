@@ -40,7 +40,7 @@ export default function ProductGrid({
             {subtitle && <p className="mt-4 max-w-lg text-[15px] leading-7 text-stone-600">{subtitle}</p>}
           </div>
           {viewAllHref && (
-            <Link href={viewAllHref} className="btn btn-outline">
+            <Link href={viewAllHref} className="btn btn-outline" data-magnetic>
               Ver tudo
               <ArrowRight size={16} className="btn-arrow" />
             </Link>
