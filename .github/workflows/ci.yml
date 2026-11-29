@@ -26,6 +26,8 @@ jobs:
       - name: Testes unitários + SQL (Postgres em memória)
         run: npm test
       - run: npm run build
+        env:
+          KEEUS_E2E_UNOPTIMIZED_IMAGES: "1"
       - name: Instalar Chromium
         run: npx playwright install --with-deps chromium
       - name: Testes E2E (desktop + mobile)
