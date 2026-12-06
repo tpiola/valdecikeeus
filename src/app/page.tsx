@@ -49,7 +49,7 @@ export default function Home() {
       <section className="bg-[#f6f3ef]">
         <div className="mx-auto max-w-7xl px-4 py-10 md:px-8">
           <TrustStrip />
-          <p className="mt-5 text-center text-xs text-stone-500">
+          <p className="mt-5 text-center text-xs text-stone-600">
             Ficou com dúvida de tamanho, entrega ou troca?{" "}
             <a href="/faq" className="font-semibold text-stone-800 underline underline-offset-2">
               Perguntas frequentes
@@ -78,7 +78,7 @@ export default function Home() {
             <div className="mx-auto max-w-7xl px-4 py-16 md:px-8">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#e04e0e]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#A8360A]">
                     Kits
                   </p>
                   <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-stone-900 md:text-3xl">

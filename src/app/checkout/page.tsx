@@ -201,7 +201,7 @@ export default function CheckoutPage() {
   if (step === "summary" && order) {
     return (
       <section className="mx-auto max-w-3xl px-4 py-12 md:px-8 md:py-20">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">Pedido reservado</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-ink">Pedido reservado</p>
         <h1 className="mt-2 text-3xl font-semibold text-stone-900 md:text-4xl">
           Quase lá — finalize o pagamento
         </h1>
@@ -220,7 +220,7 @@ export default function CheckoutPage() {
             </div>
             <Link
               href={`/pedido/${order.id}?token=${order.accessToken}`}
-              className="text-sm font-semibold text-accent underline underline-offset-2"
+              className="text-sm font-semibold text-accent-ink underline underline-offset-2"
             >
               Ver status do pedido
             </Link>
@@ -530,7 +530,7 @@ export default function CheckoutPage() {
             <button
               type="submit"
               disabled={!canSubmit}
-              className="hidden w-full items-center justify-center gap-2 rounded-full bg-accent px-5 py-4 text-sm font-semibold text-white hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 md:flex"
+              className="hidden w-full items-center justify-center gap-2 rounded-full bg-accent px-5 py-4 text-sm font-semibold text-accent-fore hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50 md:flex"
             >
               {busy ? <Loader2 className="animate-spin" size={18} /> : null}
               {canSubmit
@@ -611,7 +611,7 @@ export default function CheckoutPage() {
             type="submit"
             form="checkout-form"
             disabled={!canSubmit}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent text-sm font-semibold text-accent-fore disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busy ? <Loader2 className="animate-spin" size={18} /> : null}
             {canSubmit

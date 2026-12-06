@@ -25,7 +25,7 @@ export default function SobrePage() {
       </nav>
 
       {/* Abertura — a dor que todo mundo conhece */}
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">
+      <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-ink">
         Sobre a Keeus
       </p>
       <h1 className="font-display mt-3 text-3xl font-extrabold tracking-tight text-foreground md:text-5xl">
@@ -89,14 +89,14 @@ export default function SobrePage() {
           pelo CEP e paga com Pix ou cartão. O pedido sai com o número do
           modelo e do tamanho que você escolheu. Se algo não servir, as trocas
           seguem o que está escrito na{" "}
-          <Link href="/trocas" className="font-semibold text-accent underline underline-offset-2">
+          <Link href="/trocas" className="font-semibold text-accent-ink underline underline-offset-2">
             política de trocas
           </Link>
           .
         </p>
         <p>
           Dúvida de tamanho, de prazo ou de pedido? O{" "}
-          <Link href="/contato" className="font-semibold text-accent underline underline-offset-2">
+          <Link href="/contato" className="font-semibold text-accent-ink underline underline-offset-2">
             contato
           </Link>{" "}
           responde antes de você fechar a compra.

@@ -158,7 +158,7 @@ export default function Header() {
             >
               <Heart size={19} />
               {wishlistCount > 0 && (
-                <span className="absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--accent)] px-1 text-[10px] font-semibold text-white">
+                <span className="absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--accent)] px-1 text-[10px] font-semibold text-[var(--accent-fore)]">
                   {wishlistCount}
                 </span>
               )}
@@ -170,7 +170,7 @@ export default function Header() {
             >
               <ShoppingBag size={19} />
               {count > 0 && (
-                <span className="absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--accent)] px-1 text-[10px] font-semibold text-white">
+                <span className="absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--accent)] px-1 text-[10px] font-semibold text-[var(--accent-fore)]">
                   {count}
                 </span>
               )}
@@ -206,7 +206,7 @@ export default function Header() {
                 />
                 <button
                   type="submit"
-                  className="rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-white"
+                  className="rounded-full bg-[var(--accent)] px-4 py-2 text-xs font-semibold text-[var(--accent-fore)]"
                 >
                   Buscar
                 </button>

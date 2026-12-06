@@ -63,7 +63,7 @@ export default function Footer() {
                 {COMPANY.email}
               </a>
             ) : null}
-            <p className="mt-5 max-w-sm text-xs leading-5 text-white/35">
+            <p className="mt-5 max-w-sm text-xs leading-5 text-white/60">
               {COMPANY.cnpj
                 ? `${COMPANY.legalName} · CNPJ ${COMPANY.cnpj}`
                 : COMPANY.policiesNote}
@@ -95,7 +95,7 @@ export default function Footer() {
 
           {/* Shop */}
           <nav className="md:col-span-2 md:col-start-7" aria-label="Comprar">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/40">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/60">
               Comprar
             </h2>
             <ul className="mt-5 space-y-3.5">
@@ -114,7 +114,7 @@ export default function Footer() {
 
           {/* Help */}
           <nav className="md:col-span-2" aria-label="Atendimento">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/40">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/60">
               Ajuda
             </h2>
             <ul className="mt-5 space-y-3.5">
@@ -133,7 +133,7 @@ export default function Footer() {
 
           {/* Legal + trust */}
           <div className="md:col-span-2">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/40">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/60">
               Legal
             </h2>
             <ul className="mt-5 space-y-3.5">
@@ -150,9 +150,9 @@ export default function Footer() {
             </ul>
             <div className="mt-10 space-y-2 border-t border-white/[0.08] pt-6">
               <p className="text-sm font-medium text-white/80">Pix e cartão</p>
-              <p className="text-xs leading-5 text-white/40">
+              <p className="text-xs leading-5 text-white/60">
                 Total e frete visíveis antes de pagar. Trocas com regras claras em{" "}
-                <Link href="/trocas" className="text-white/55 underline-offset-2 hover:text-white hover:underline">
+                <Link href="/trocas" className="text-white/75 underline underline-offset-2 hover:text-white">
                   trocas e devoluções
                 </Link>
                 .
@@ -164,7 +164,7 @@ export default function Footer() {
 
       {/* Quiet trust rail — no icon clutter */}
       <div className="border-t border-white/[0.06]">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-6 text-[12px] text-white/40 md:flex-row md:items-center md:justify-between md:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-6 text-[12px] text-white/60 md:flex-row md:items-center md:justify-between md:px-8">
           <p className="flex flex-wrap gap-x-5 gap-y-2">
             <span>Tamanho antes de adicionar</span>
             <span className="hidden text-white/20 sm:inline" aria-hidden>
@@ -187,7 +187,7 @@ export default function Footer() {
 
       {/* Bottom bar */}
       <div className="border-t border-white/[0.06]">
-        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-5 text-[11px] text-white/35 md:flex-row md:items-center md:justify-between md:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-5 py-5 text-[11px] text-white/60 md:flex-row md:items-center md:justify-between md:px-8">
           <p>
             © {year} {SITE.name}. Todos os direitos reservados.
           </p>
@@ -197,7 +197,7 @@ export default function Footer() {
               href="https://reidasvendas.com.br"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-white/55 transition hover:text-white"
+              className="text-white/75 underline underline-offset-2 transition hover:text-white"
             >
               Rei das Vendas
             </a>

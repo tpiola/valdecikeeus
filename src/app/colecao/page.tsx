@@ -142,7 +142,7 @@ export default async function ColecaoPage({
         </nav>
 
         {showTabs && (
-          <div className="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Filtrar por categoria">
+          <nav className="mt-6 flex flex-wrap gap-2" aria-label="Filtrar por categoria">
             {CATEGORY_TABS.map((tab) => {
               const isActive = activeTab === tab.key;
               return (
@@ -152,7 +152,7 @@ export default async function ColecaoPage({
                   aria-current={isActive ? "page" : undefined}
                   className={`rounded-full border px-4 py-2 text-xs font-semibold transition-all duration-200 ${
                     isActive
-                      ? "border-[var(--accent)] bg-[var(--accent)] text-white shadow-sm"
+                      ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fore)] shadow-sm"
                       : "border-border bg-white text-stone-600 hover:border-[var(--accent)] hover:text-[var(--accent)]"
                   }`}
                 >
@@ -160,7 +160,7 @@ export default async function ColecaoPage({
                 </Link>
               );
             })}
-          </div>
+          </nav>
         )}
       </div>
 

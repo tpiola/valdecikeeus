@@ -17,7 +17,7 @@ export default function ProductMarquee() {
       aria-label="Modelos em destaque"
     >
       <div className="mb-5 px-4 text-center md:px-8">
-        <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#e04e0e]">
+        <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#A8360A]">
           Modelos
         </p>
       </div>

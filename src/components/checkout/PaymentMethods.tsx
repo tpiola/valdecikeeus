@@ -91,7 +91,7 @@ export default function PaymentMethods({
               <span
                 className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
                   selected
-                    ? "bg-[#FF5F1F] text-white"
+                    ? "bg-[#FF5F1F] text-[#0A0A0A]"
                     : "bg-white/10 text-white/80"
                 }`}
               >
@@ -122,7 +122,7 @@ export default function PaymentMethods({
             type="button"
             disabled={busy}
             onClick={() => onPay(method)}
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#FF5F1F] px-5 py-4 text-sm font-bold text-white transition hover:bg-[#e04e0e] disabled:opacity-60"
+            className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#FF5F1F] px-5 py-4 text-sm font-bold text-[#0A0A0A] transition hover:bg-[#e04e0e] disabled:opacity-60"
           >
             {busy ? <Loader2 className="animate-spin" size={18} /> : null}
             {method === "pix" ? "Pagar com Pix" : "Pagar com cartão"}
@@ -143,7 +143,7 @@ export default function PaymentMethods({
                 method === "pix" ? "Pix" : "cartão"
               }).`
             )}`}
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#FF5F1F] px-5 py-4 text-sm font-bold text-white hover:bg-[#e04e0e]"
+            className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-[#FF5F1F] px-5 py-4 text-sm font-bold text-[#0A0A0A] hover:bg-[#e04e0e]"
           >
             <MessageCircle size={18} /> Finalizar no atendimento
           </Link>

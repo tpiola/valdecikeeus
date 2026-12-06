@@ -17,7 +17,7 @@ const sizes: Record<Size, string> = {
 
 const variants: Record<Variant, string> = {
   primary:
-    "bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)] disabled:bg-[color-mix(in_srgb,var(--accent)_45%,white)] disabled:text-white",
+    "bg-[var(--accent)] text-[var(--accent-fore)] hover:bg-[var(--accent-hover)] disabled:bg-[color-mix(in_srgb,var(--accent)_45%,white)] disabled:text-white",
   secondary:
     "border border-[var(--border-mid)] bg-transparent text-[var(--foreground)] hover:border-[var(--foreground)]",
   ghost: "bg-transparent text-[var(--foreground-mid)] hover:bg-[var(--surface)]",

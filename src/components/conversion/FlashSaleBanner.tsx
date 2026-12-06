@@ -39,7 +39,7 @@ export default function FlashSaleBanner() {
             <Tag size={16} />
           </span>
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#e04e0e]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#A8360A]">
               {FLASH_SALE.label}
               {discount ? ` · até ${discount}%` : ""}
             </p>

@@ -50,7 +50,7 @@ export default function TrustStrip({
               <p className={`text-sm font-semibold ${dark ? "text-white" : "text-stone-900"}`}>
                 {item.label}
               </p>
-              <p className={`mt-0.5 text-xs leading-4 ${dark ? "text-white/55" : "text-stone-500"}`}>
+              <p className={`mt-0.5 text-xs leading-4 ${dark ? "text-white/70" : "text-stone-600"}`}>
                 {item.detail}
               </p>
             </div>

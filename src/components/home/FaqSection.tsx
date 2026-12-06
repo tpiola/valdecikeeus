@@ -25,7 +25,7 @@ export default function FaqSection() {
               <button
                 onClick={() => setOpen(isOpen ? null : i)}
                 aria-expanded={isOpen}
-                className={`flex w-full items-center justify-between gap-4 py-5 text-left transition-colors ${isOpen ? "text-accent" : "hover:text-accent"}`}
+                className={`flex w-full items-center justify-between gap-4 py-5 text-left transition-colors ${isOpen ? "text-accent-ink" : "hover:text-accent-ink"}`}
               >
                 <span className="text-sm font-medium md:text-base">{item.question}</span>
                 <ChevronDown

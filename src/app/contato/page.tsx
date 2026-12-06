@@ -76,7 +76,7 @@ function ContatoForm() {
       </nav>
       <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Atendimento</p>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-ink">Atendimento</p>
           <h1 className="mt-2 text-3xl font-bold md:text-5xl">Fale com a Keeus</h1>
           <p className="mt-4 leading-7 text-muted">
             Envie sua dúvida sobre modelos, tamanhos, disponibilidade ou revisão do pedido.

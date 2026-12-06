@@ -58,7 +58,7 @@ function StoryCopy({
   const product = PRODUCTS.find((p) => p.slug === productSlug) ?? PRODUCTS[0];
   return (
     <div className="max-w-md">
-      <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#FF5F1F]">
+      <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#A8360A]">
         {eyebrow}
       </p>
       <h3 className="mt-2 font-display text-2xl font-semibold tracking-tight text-stone-900 md:text-3xl">
@@ -120,7 +120,7 @@ export default function ScrollStory() {
     <section ref={ref} className="relative bg-[#f6f3ef]">
       {/* Mobile — stack limpo */}
       <div className="mx-auto max-w-7xl px-4 py-16 md:hidden">
-        <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#e04e0e]">
+        <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#A8360A]">
           Do pé ao lugar
         </p>
         <h2 className="mt-3 max-w-xl font-display text-3xl font-semibold tracking-tight text-stone-900">
@@ -158,7 +158,7 @@ export default function ScrollStory() {
           </div>
 
           <div className="mx-auto flex h-full max-w-7xl flex-col justify-center px-8 py-16">
-            <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#e04e0e]">
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-[#A8360A]">
               Do pé ao lugar
             </p>
             <h2 className="mt-3 max-w-xl font-display text-3xl font-semibold tracking-tight text-stone-900 md:text-4xl">

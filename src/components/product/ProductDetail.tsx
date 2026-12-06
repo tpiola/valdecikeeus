@@ -101,7 +101,7 @@ export default function ProductDetail({
         <div>
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">{tipo}</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent-ink">{tipo}</p>
               <h1 className="font-display mt-2 text-3xl font-bold tracking-tight text-stone-900 md:text-4xl">
                 {product.name}
               </h1>
@@ -129,7 +129,7 @@ export default function ProductDetail({
                 R$ {product.price.toFixed(2).replace(".", ",")}
               </p>
               {product.originalPrice && product.originalPrice > product.price && (
-                <span className="mb-1 rounded bg-[var(--accent)] px-2 py-0.5 text-[11px] font-bold text-white">
+                <span className="mb-1 rounded bg-[var(--accent)] px-2 py-0.5 text-[11px] font-bold text-[var(--accent-fore)]">
                   -{Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}%
                 </span>
               )}
@@ -151,7 +151,7 @@ export default function ProductDetail({
 
           {kitContents.length > 0 && (
             <div className="mt-6 border-t border-border pt-6">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent-ink">
                 Este kit inclui
               </p>
               <ul className="mt-4 space-y-3">
@@ -222,7 +222,7 @@ export default function ProductDetail({
                       soldOut
                         ? "cursor-not-allowed border-border/60 bg-surface text-muted line-through opacity-50"
                         : size === itemSize
-                          ? "border-accent bg-accent text-white"
+                          ? "border-accent bg-accent text-accent-fore"
                           : "border-border bg-white hover:border-accent"
                     }`}
                   >
@@ -246,7 +246,7 @@ export default function ProductDetail({
           <button
             onClick={handleClick}
             disabled={soldOutSelected}
-            className={`mt-6 hidden w-full rounded-full py-4 text-sm font-bold text-white transition md:block ${
+            className={`mt-6 hidden w-full rounded-full py-4 text-sm font-bold text-accent-fore transition md:block ${
               added
                 ? "bg-green-600"
                 : size
@@ -295,7 +295,7 @@ export default function ProductDetail({
                 <p className="font-semibold text-stone-900">Trocas</p>
                 <p className="mt-0.5 text-xs leading-5">
                   Regras em{" "}
-                  <Link href="/trocas" className="font-semibold text-accent underline underline-offset-2">
+                  <Link href="/trocas" className="font-semibold text-accent-ink underline underline-offset-2">
                     trocas e devoluções
                   </Link>
                   .
@@ -329,7 +329,7 @@ export default function ProductDetail({
             type="button"
             onClick={handleClick}
             disabled={soldOutSelected}
-            className={`min-h-12 flex-1 rounded-full px-4 text-sm font-bold text-white transition ${
+            className={`min-h-12 flex-1 rounded-full px-4 text-sm font-bold text-accent-fore transition ${
               added ? "bg-green-600" : "bg-accent active:bg-accent-hover"
             } disabled:opacity-50`}
           >

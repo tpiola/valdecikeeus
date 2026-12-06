@@ -123,7 +123,7 @@ function PedidoInner() {
       <div className="flex items-start gap-3">
         <StatusIcon status={order.status} />
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Pedido</p>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-ink">Pedido</p>
           <h1 className="mt-1 text-3xl font-bold">{statusLabel(order.status)}</h1>
           <p className="mt-2 font-mono text-xs text-muted">{order.id}</p>
         </div>

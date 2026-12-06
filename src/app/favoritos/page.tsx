@@ -12,7 +12,7 @@ export default function FavoritosPage() {
 
   return (
     <section className="mx-auto min-h-[60vh] max-w-7xl px-4 py-12 md:px-8 md:py-20">
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Sua seleção</p>
+      <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-ink">Sua seleção</p>
       <h1 className="mt-2 text-3xl font-bold md:text-5xl">Favoritos</h1>
       <p className="mt-3 text-muted">{products.length ? `${products.length} modelo(s) salvo(s)` : "Você ainda não salvou nenhum modelo."}</p>
 

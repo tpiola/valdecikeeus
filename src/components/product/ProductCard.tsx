@@ -63,7 +63,7 @@ export default function ProductCard({ product }: { product: Product }) {
         {badge && (
           <div className="absolute left-3 top-3 z-10">
             <span
-              className={`inline-block px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-white ${
+              className={`inline-block px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--accent-fore)] ${
                 badge.tone === "accent"
                   ? "bg-[var(--accent)]"
                   : badge.tone === "muted"
@@ -125,7 +125,7 @@ export default function ProductCard({ product }: { product: Product }) {
 
         <div className="mt-3 flex-1">
           {product.originalPrice && (
-            <p className="text-xs text-stone-400 line-through">
+            <p className="text-xs text-stone-500 line-through">
               R$ {product.originalPrice.toFixed(2).replace(".", ",")}
             </p>
           )}

@@ -13,7 +13,7 @@ export default function NotFound() {
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <Link
           href="/colecao"
-          className="inline-flex min-h-11 items-center rounded-full bg-[#FF5F1F] px-6 text-sm font-bold text-white hover:bg-[#E04E0E]"
+          className="inline-flex min-h-11 items-center rounded-full bg-[#FF5F1F] px-6 text-sm font-bold text-[#0A0A0A] hover:bg-[#E04E0E]"
         >
           Ver coleção
         </Link>

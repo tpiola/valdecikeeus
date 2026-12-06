@@ -240,7 +240,7 @@ export default function ShippingCalculator({
                         </span>
                       )}
                       {selected && (
-                        <span className="ml-2 text-[10px] font-bold uppercase tracking-wide text-accent">
+                        <span className="ml-2 text-[10px] font-bold uppercase tracking-wide text-accent-ink">
                           selecionado
                         </span>
                       )}

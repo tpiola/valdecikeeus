@@ -14,7 +14,7 @@ export default async function AdminPage() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-12 md:px-8">
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Admin</p>
+      <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-ink">Admin</p>
       <h1 className="mt-2 text-3xl font-bold">Pedidos</h1>
       <p className="mt-2 text-sm text-muted">Área protegida — não indexar. Sem vazamento público.</p>
 

@@ -27,7 +27,7 @@ export default function LeadCapture() {
   return (
     <section className="relative overflow-hidden bg-surface py-16 md:py-20">
       <div className="mx-auto max-w-xl px-4 text-center md:px-8">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-accent-ink">
           Novidades
         </p>
         <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-stone-900 md:text-4xl">

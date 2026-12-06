@@ -182,7 +182,7 @@ export default function CartDrawer() {
                 <Link
                   href="/checkout"
                   onClick={close}
-                  className="flex min-h-12 w-full items-center justify-center rounded-full bg-[var(--accent)] text-sm font-semibold text-white transition hover:bg-[var(--accent-hover)]"
+                  className="flex min-h-12 w-full items-center justify-center rounded-full bg-[var(--accent)] text-sm font-semibold text-[var(--accent-fore)] transition hover:bg-[var(--accent-hover)]"
                 >
                   Finalizar compra
                 </Link>

@@ -17,7 +17,7 @@ export default function TrocasPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-12 md:px-8 md:py-20">
       <nav className="breadcrumb mb-8"><Link href="/">Home</Link><span>/</span><span>Trocas e devoluções</span></nav>
-      <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent">Atendimento pós-compra</p>
+      <p className="text-xs font-bold uppercase tracking-[0.2em] text-accent-ink">Atendimento pós-compra</p>
       <h1 className="mt-2 text-3xl font-bold md:text-5xl">Trocas e devoluções</h1>
       <p className="mt-5 leading-7 text-muted">Esta página explica como iniciar uma solicitação. Prazos, custos e elegibilidade devem ser confirmados conforme os dados reais do pedido e a legislação aplicável.</p>
 
