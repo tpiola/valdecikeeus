@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef } from "react";
+import { preload } from "react-dom";
 import {
   motion,
   useScroll,
@@ -16,6 +17,8 @@ import LazyVideo from "@/components/ui/LazyVideo";
  * Nike/Apple energy: quiet, alive, purchase-forward. No AI gimmicks.
  */
 export default function Hero() {
+  // Poster is the mobile LCP element: fetch it early with high priority.
+  preload("/videos/posters/hero-toledo.webp", { as: "image", fetchPriority: "high" });
   const heroProduct =
     PRODUCTS.find((p) => p.slug === "toledo-preto-laranja") ?? PRODUCTS[0];
   const sectionRef = useRef<HTMLElement>(null);
@@ -138,7 +141,7 @@ export default function Hero() {
           >
             <Link
               href="/colecao"
-              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#FF5F1F] px-8 text-sm font-bold text-white shadow-[0_12px_40px_-12px_rgba(255,95,31,0.65)] transition hover:bg-[#E04E0E] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#FF5F1F] px-8 text-sm font-bold text-[#0A0A0A] shadow-[0_12px_40px_-12px_rgba(255,95,31,0.65)] transition hover:bg-[#E04E0E] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               Comprar agora
               <span aria-hidden className="translate-y-px">
