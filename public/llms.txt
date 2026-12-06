@@ -1,0 +1,22 @@
+# Keeus — Slide e Chinelo de Dedo
+
+> Loja online da Keeus: slides e chinelos de dedo com fotos reais de cada modelo, guia de tamanho em centímetros, frete calculado pelo CEP e pagamento por Pix ou cartão (Mercado Pago). Preço, frete e total aparecem antes do pagamento.
+
+## Linhas e modelos
+- [Coleção completa](https://valdecikeeus.vercel.app/colecao): todos os modelos com preço e disponibilidade atualizados.
+- Linha Bahamas: Café, Preto Azul e Preto.
+- Linha Malibu: Café, Preto, Mel Café, Café Meli e Mel Meli.
+- Linha Toledo: Café e Preto Laranja.
+
+## Compra
+- Tamanho: numeração brasileira; cada produto traz guia com medidas em centímetros. Entre dois tamanhos, a recomendação da loja é escolher o maior.
+- Pagamento: Pix e cartão de crédito via Mercado Pago. Não há boleto.
+- Frete: calculado pelo CEP na página do produto e no checkout.
+
+## Atendimento e políticas
+- [Trocas e devoluções](https://valdecikeeus.vercel.app/trocas)
+- [Perguntas frequentes](https://valdecikeeus.vercel.app/faq)
+- [Contato](https://valdecikeeus.vercel.app/contato)
+- [Sobre a Keeus](https://valdecikeeus.vercel.app/sobre)
+- [Privacidade](https://valdecikeeus.vercel.app/privacidade)
+- [Termos](https://valdecikeeus.vercel.app/termos)
