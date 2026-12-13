@@ -15,9 +15,6 @@ import { FAQ_ITEMS, SITE } from "@/lib/constants";
 
 export const metadata: Metadata = {
   alternates: { canonical: SITE.url },
-  openGraph: {
-    url: SITE.url,
-  },
 };
 
 export default function Home() {
